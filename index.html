@@ -32,7 +32,7 @@
     <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
     <ul id="menu">
       <li><a href="#tour">O vinho</a></li>
-      <li><a href="#vinhos">Vinhos</a></li>
+      <li><a href="#catalogo">Catálogo</a></li>
       <li><a href="#mesa">Harmonização</a></li>
       <li><a href="#evora">Visitas</a></li>
       <li><a class="btn btn-sm" href="#encomendar">Encomendar</a></li>
@@ -148,6 +148,55 @@
     </div>
   </section>
 
+
+  <!-- Catálogo: 6 vinhos, filtros, ficha técnica numa janela, espaço para selo de conquista -->
+  <section id="catalogo" class="band catalog" aria-labelledby="cat-title">
+    <div class="wrap">
+      <div class="cat-head">
+        <div>
+          <h2 class="sec-title" id="cat-title">O catálogo</h2>
+          <p class="sec-lede">Seis vinhos, três famílias. Abra a ficha técnica de cada um.</p>
+        </div>
+        <div class="filters" role="toolbar" aria-label="Filtrar vinhos">
+          <button aria-pressed="true" data-f="all">Todos <span>6</span></button>
+          <button aria-pressed="false" data-f="tinto">Tintos <span>3</span></button>
+          <button aria-pressed="false" data-f="branco">Brancos <span>2</span></button>
+          <button aria-pressed="false" data-f="rose">Rosé <span>1</span></button>
+        </div>
+      </div>
+      <ul class="cat-grid" id="cat-grid"></ul>
+    </div>
+  </section>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sh-name" data-lenis-prevent>
+    <div class="sheet-in">
+      <button class="sh-close" aria-label="Fechar ficha">✕</button>
+      <div class="sh-visual">
+        <div class="sh-glow"></div>
+        <img class="sh-bottle" src="" alt="" width="254" height="745">
+        <div class="sh-seal"></div>
+      </div>
+      <div class="sh-body">
+        <p class="sh-kicker"></p>
+        <h3 id="sh-name"></h3>
+        <p class="sh-notes"></p>
+        <dl class="bars sh-bars">
+          <div><dt>Corpo</dt><dd><span></span></dd></div>
+          <div><dt>Taninos</dt><dd><span></span></dd></div>
+          <div><dt>Acidez</dt><dd><span></span></dd></div>
+          <div><dt>Fruta</dt><dd><span></span></dd></div>
+        </dl>
+        <h4>Ficha técnica</h4>
+        <dl class="spec"></dl>
+        <div class="sh-foot">
+          <p class="w-price"><span class="sh-price" data-assumed></span><small>garrafa 75 cl</small></p>
+          <a class="btn" href="#encomendar" data-order="">Encomendar</a>
+          <div class="sh-nav"><button class="sh-prev" aria-label="Vinho anterior">←</button><button class="sh-next" aria-label="Próximo vinho">→</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Harmonizador: escolha o prato, a casa sugere o vinho -->
   <section id="mesa" class="band table">
     <div class="wrap table-in">
@@ -244,6 +293,9 @@
               <option value="papaluas">Caixa de Papaluas Branco Reserva</option>
               <option value="sacrificio">Caixa de Sacrifício</option>
               <option value="ostium">Caixa de Ostium</option>
+              <option value="papaluasTinto">Caixa de Papaluas Tinto Reserva</option>
+              <option value="sacrificioBranco">Caixa de Sacrifício Branco</option>
+              <option value="ostiumRose">Caixa de Ostium Rosé</option>
               <option value="mista">Caixa mista, um de cada</option>
               <option value="prova">Prova no wine shop, em Évora</option>
               <option value="lua">Noite de lua cheia</option>

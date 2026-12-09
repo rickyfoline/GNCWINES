@@ -1,0 +1,93 @@
+import * as THREE from 'three';
+
+/* Labels drawn on a canvas, one look per wine. Three are the real GNC labels as seen on
+   Instagram (Papaluas Branco, Sacrifício, Ostium); the other three are placeholders in the
+   same family until the client sends the real artwork. */
+const LOOK = {
+  papaluas:        { family: 'papaluas', ground: '#0f6a4d', ink: '#e9efe9', kind: 'VINHO BRANCO  |  WHITE WINE', year: '2024', tier: 'RESERVA' },
+  papaluasTinto:   { family: 'papaluas', ground: '#1c2a4a', ink: '#e8d9a8', kind: 'VINHO TINTO  |  RED WINE', year: '2022', tier: 'RESERVA' },
+  sacrificio:      { family: 'sacrificio', ground: '#c4d29c', ink: '#3c4a2a', rose: '#a8683a', kind: 'VINHO TINTO  ·  DOC ALENTEJO' },
+  sacrificioBranco:{ family: 'sacrificio', ground: '#efe9d2', ink: '#4a4126', rose: '#b08a3a', kind: 'VINHO BRANCO  ·  DOC ALENTEJO' },
+  ostium:          { family: 'ostium', ground: '#f4f3ef', ink: '#1d1f2a', line: '#2c3f8f', kind: 'VINHO TINTO  |  RED WINE', year: '2024' },
+  ostiumRose:      { family: 'ostium', ground: '#f7f1ef', ink: '#2a1a1e', line: '#b4566a', kind: 'VINHO ROSÉ  |  ROSÉ WINE', year: '2025' },
+};
+
+export function labelTexture(k) {
+  const L = LOOK[k] || LOOK.papaluas;
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const x = c.getContext('2d'); x.textAlign = 'center';
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const grain = a => { for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(40,30,20,${rnd() * a})`; x.fillRect(rnd() * 1024, rnd() * 512, 1.5, 1.5); } };
+  x.fillStyle = L.ground; x.fillRect(0, 0, 1024, 512);
+  if (L.family === 'papaluas') {
+    grain(0.04);
+    x.fillStyle = L.ink; x.font = '600 64px "Hanken Grotesk", sans-serif'; x.fillText('PAPALUAS', 512, 120);
+    for (let r = 0; r < 14; r++) for (let cc = 0; cc < 30; cc++) {
+      const px = 362 + cc * 10.4, py = 170 + r * 10.4, d = Math.hypot(px - 512, py - 238);
+      const lit = 1 - Math.min(1, d / 120); x.globalAlpha = 0.25 + lit * 0.75; x.fillStyle = L.ink;
+      x.beginPath(); x.arc(px, py, 1.6 + lit * 2.4, 0, Math.PI * 2); x.fill();
+    }
+    x.globalAlpha = 1; x.fillStyle = L.ink; x.font = '600 30px "Hanken Grotesk", sans-serif'; x.fillText(L.tier, 512, 360);
+    x.font = '18px "Hanken Grotesk", sans-serif'; x.fillText(L.kind, 512, 396); x.fillText('DOC ALENTEJO  ·  ' + L.year, 512, 422);
+  } else if (L.family === 'sacrificio') {
+    grain(0.05);
+    x.save(); x.translate(512, 140); x.strokeStyle = L.rose; x.lineWidth = 3;
+    for (let i = 0; i < 6; i++) { x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(22, -38); x.lineTo(0, -60); x.lineTo(-22, -38); x.closePath(); x.stroke(); }
+    x.restore();
+    x.fillStyle = L.ink; x.font = '62px Gloock, serif'; x.fillText('SACRIFÍCIO', 512, 290);
+    x.font = '18px "Hanken Grotesk", sans-serif'; x.globalAlpha = .85; x.fillText(L.kind, 512, 340);
+    x.fillText('GONÇALO CARAPETO', 512, 420); x.globalAlpha = 1;
+  } else {
+    grain(0.03);
+    x.fillStyle = L.ink; x.font = '600 58px "Hanken Grotesk", sans-serif'; x.fillText('OSTIUM', 512, 92);
+    x.fillStyle = L.line; x.font = '18px "Hanken Grotesk", sans-serif'; x.fillText('COLHEITA SELECIONADA', 512, 124);
+    x.strokeStyle = L.line; x.lineWidth = 3; x.strokeRect(452, 160, 120, 190); x.lineWidth = 2;
+    x.beginPath(); x.moveTo(440, 160); x.lineTo(512, 140); x.lineTo(584, 160); x.stroke();
+    x.strokeRect(466, 176, 92, 158); x.beginPath(); x.moveTo(512, 176); x.lineTo(512, 334); x.stroke();
+    for (let i = 0; i < 10; i++) { x.beginPath(); x.arc(470 + rnd() * 84, 190 + rnd() * 130, 4 + rnd() * 8, 0, Math.PI * 2); x.stroke(); }
+    x.fillStyle = L.ink; x.font = '20px "Hanken Grotesk", sans-serif'; x.fillText(L.year, 512, 395);
+    x.font = '16px "Hanken Grotesk", sans-serif'; x.fillText(L.kind, 512, 425); x.fillText('DOC ALENTEJO PORTUGAL', 512, 448);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+export const RANGE = {
+  papaluas: { glass: 0x1d3a2a, atten: 0.5, wine: 0xa8781c, cap: 0x0f6a4d, grape: 0x8d9a3a, sheen: 0xe6e9b0, must: 0xc89a3a },
+  papaluasTinto: { glass: 0x1a2420, atten: 0.45, wine: 0x4a0612, cap: 0x1c2a4a, grape: 0x2a1030, sheen: 0x8a7aa0, must: 0x5a0716 },
+  sacrificio: { glass: 0x1b2a1c, atten: 0.45, wine: 0x4a0612, cap: 0x8a7434, grape: 0x2a1030, sheen: 0x8a7aa0, must: 0x5a0716 },
+  sacrificioBranco: { glass: 0x6f8a55, atten: 0.9, wine: 0xb8902a, cap: 0xb08a3a, grape: 0x8d9a3a, sheen: 0xe6e9b0, must: 0xc89a3a },
+  ostium: { glass: 0x1c2a20, atten: 0.45, wine: 0x4a0612, cap: 0x231a1c, grape: 0x2a1030, sheen: 0x8a7aa0, must: 0x5a0716 },
+  ostiumRose: { glass: 0xf3e6e6, atten: 1.6, wine: 0xc2685a, cap: 0xb4566a, grape: 0x6a2035, sheen: 0xc89aa8, must: 0xb84a5a },
+};
+
+export function makeBottle() {
+  const g = new THREE.Group();
+  const P = a => a.map(([x, y]) => new THREE.Vector2(x, y));
+  const glassProfile = P([[0, 0.16], [0.18, 0.12], [0.3, 0.02], [0.36, 0.0], [0.375, 0.06], [0.378, 0.3], [0.378, 1.9], [0.36, 2.06], [0.3, 2.22], [0.2, 2.38], [0.145, 2.52], [0.132, 2.66], [0.132, 2.9], [0.148, 2.93], [0.148, 3.0], [0.118, 3.0]]);
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(glassProfile, 96), new THREE.MeshPhysicalMaterial({
+    metalness: 0, roughness: 0.06, transmission: 1, thickness: 0.35, ior: 1.5,
+    clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.3, transparent: true, side: THREE.DoubleSide
+  }));
+  const liqProfile = P([[0, 0.19], [0.17, 0.15], [0.29, 0.05], [0.352, 0.05], [0.356, 0.12], [0.356, 1.86], [0.335, 2.04], [0, 2.04]]);
+  const liquid = new THREE.Mesh(new THREE.LatheGeometry(liqProfile, 72), new THREE.MeshPhysicalMaterial({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1, sheen: 0.4 }));
+  const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.5, 40), new THREE.MeshStandardMaterial({ color: 0xc89d6a, roughness: 0.9 }));
+  cork.position.y = 2.76;
+  const capProfile = P([[0.137, 2.5], [0.137, 2.53], [0.142, 2.62], [0.152, 2.9], [0.155, 2.97], [0.15, 3.02], [0.0, 3.025]]);
+  const capsule = new THREE.Mesh(new THREE.LatheGeometry(capProfile, 64), new THREE.MeshPhysicalMaterial({ metalness: 0.85, roughness: 0.32, clearcoat: 0.5, side: THREE.DoubleSide }));
+  const len = Math.PI * 1.05;
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.381, 0.381, 0.88, 64, 1, true, -len / 2, len),
+    new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide, transparent: true }));
+  label.position.y = 1.12;
+  g.add(liquid, glass, cork, capsule, label);
+  g.userData = { glass, liquid, cork, capsule, label };
+  return g;
+}
+
+/* Paint a bottle (made by makeBottle) as one of the wines in RANGE. */
+export function paintBottle(b, k, cache = {}) {
+  const o = RANGE[k], { glass, liquid, capsule, label } = b.userData;
+  glass.material.color.set(o.glass); glass.material.attenuationColor = new THREE.Color(o.glass); glass.material.attenuationDistance = o.atten;
+  liquid.material.color.set(o.wine); liquid.material.sheenColor = new THREE.Color(o.wine);
+  capsule.material.color.set(o.cap);
+  label.material.map = cache[k] ||= labelTexture(k); label.material.needsUpdate = true;
+}

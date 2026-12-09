@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
+import { RANGE, makeBottle, paintBottle } from './bottle.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -148,79 +149,108 @@ if (!reduce && window.Lenis) {
   }));
 }
 
+/* ---------- catálogo ---------- */
+// Os dados de exemplo (castas, análises, preços, selos sem fonte) esperam a ficha real do cliente.
+const CATALOG = [
+  { k: 'papaluas', name: 'Papaluas Branco Reserva', type: 'branco', year: '2024', tone: '#0f6a4d', toneD: '#0b3d2f',
+    seal: { metal: 'silver', top: 'Prata', main: 'Bruxelas', sub: '2026' },
+    notes: 'Um branco de caráter e elegância, reconhecido entre os melhores do mundo.', bars: [.6, .15, .75, .7], price: 'R$ 189',
+    spec: { Castas: 'Antão Vaz, Arinto, Verdelho', Região: 'DOC Alentejo, Évora', Vinificação: 'Fermentação em inox a 14 °C', Estágio: '6 meses sobre borras finas', Álcool: '12,5% vol', 'Acidez total': '6,1 g/L', 'Açúcares': '1,2 g/L', Servir: '10 °C', Guarda: 'Até 2029', Harmonização: 'Peixe grelhado, caranguejo, queijos frescos' } },
+  { k: 'papaluasTinto', name: 'Papaluas Tinto Reserva', type: 'tinto', year: '2022', tone: '#2c3f7a', toneD: '#141d3a',
+    seal: { metal: 'gold', top: 'Melhor tinto', main: 'Alentejo', sub: '2025' },
+    notes: 'A lua cheia em versão tinta: fruta escura, especiaria e um final longo.', bars: [.85, .75, .5, .8], price: 'R$ 219',
+    spec: { Castas: 'Alicante Bouschet, Syrah, Aragonez', Região: 'DOC Alentejo, Évora', Vinificação: 'Maceração pelicular de 15 dias', Estágio: '12 meses em barrica de carvalho francês', Álcool: '14% vol', 'Acidez total': '5,4 g/L', 'Açúcares': '1,8 g/L', Servir: '16 a 18 °C', Guarda: 'Até 2034', Harmonização: 'Carne de sol, cabrito, queijos curados' } },
+  { k: 'sacrificio', name: 'Sacrifício Tinto', type: 'tinto', year: '2019', tone: '#8a9a5a', toneD: '#3c4a2a',
+    seal: { metal: 'gold', top: 'Ouro', main: 'Concurso', sub: '20XX' },
+    notes: 'O tinto que recebe as visitas no wine shop de Évora. Fruta madura e taninos firmes.', bars: [.8, .7, .5, .75], price: 'R$ 159',
+    spec: { Castas: 'Trincadeira, Aragonez, Alicante Bouschet', Região: 'DOC Alentejo, Évora', Vinificação: 'Lagar com pisa a pé', Estágio: '18 meses em barrica, 12 em garrafa', Álcool: '14,5% vol', 'Acidez total': '5,2 g/L', 'Açúcares': '2,0 g/L', Servir: '17 °C', Guarda: 'Até 2032', Harmonização: 'Picanha, javali, baião de dois' } },
+  { k: 'sacrificioBranco', name: 'Sacrifício Branco', type: 'branco', year: '2023', tone: '#c9b46a', toneD: '#4a4126',
+    seal: null,
+    notes: 'Branco de guarda, com estágio em madeira: fruta madura, avelã e frescura.', bars: [.7, .2, .65, .6], price: 'R$ 149',
+    spec: { Castas: 'Antão Vaz, Roupeiro', Região: 'DOC Alentejo, Évora', Vinificação: 'Fermentação parcial em barrica', Estágio: '8 meses em barrica usada', Álcool: '13% vol', 'Acidez total': '5,8 g/L', 'Açúcares': '1,5 g/L', Servir: '12 °C', Guarda: 'Até 2030', Harmonização: 'Peixada, bacalhau, aves' } },
+  { k: 'ostium', name: 'Ostium Colheita Selecionada', type: 'tinto', year: '2024', tone: '#3a52b0', toneD: '#141a33',
+    seal: null,
+    notes: 'Ostium quer dizer porta. No rótulo, um portal antigo de Évora; no copo, um tinto aberto e generoso.', bars: [.7, .55, .55, .85], price: 'R$ 129',
+    spec: { Castas: 'Aragonez, Trincadeira, Touriga Nacional', Região: 'DOC Alentejo, Évora', Vinificação: 'Fermentação em inox com remontagens', Estágio: '4 meses em inox', Álcool: '13,5% vol', 'Acidez total': '5,5 g/L', 'Açúcares': '2,2 g/L', Servir: '16 °C', Guarda: 'Até 2028', Harmonização: 'Massas, pizzas, petiscos de boteco' } },
+  { k: 'ostiumRose', name: 'Ostium Rosé', type: 'rose', year: '2025', tone: '#d98a86', toneD: '#5a2430',
+    seal: null,
+    notes: 'Rosé seco e leve, de prensagem direta. Morango, romã e uma ponta salina.', bars: [.35, .1, .8, .9], price: 'R$ 119',
+    spec: { Castas: 'Aragonez, Touriga Nacional', Região: 'Vinho Regional Alentejano', Vinificação: 'Prensagem direta, fermentação a 13 °C', Estágio: '3 meses em inox', Álcool: '12% vol', 'Acidez total': '6,0 g/L', 'Açúcares': '1,6 g/L', Servir: '8 °C', Guarda: 'Até 2027', Harmonização: 'Tapioca, camarão, praia' } },
+];
+const TYPE = { tinto: 'Tinto', branco: 'Branco', rose: 'Rosé' };
+let sealN = 0;
+function sealHTML(s, extra = '') {
+  if (!s) return `<div class="${extra} seal empty" title="Espaço para selo de conquista"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" class="ring"/></svg><b>Espaço para selo</b></div>`;
+  const g = s.metal === 'gold' ? ['#f3dc94', '#c9a45c', '#8a6a2a'] : ['#f1f3f5', '#b9c0c7', '#6e767e'];
+  const id = 'sg' + (sealN++);
+  const dots = Array.from({ length: 24 }, (_, i) => `<circle cx="${(50 + 46 * Math.cos(i / 24 * 6.283)).toFixed(1)}" cy="${(50 + 46 * Math.sin(i / 24 * 6.283)).toFixed(1)}" r="4.2" fill="${g[1]}"/>`).join('');
+  return `<div class="${extra} seal ${s.metal} shine" role="img" aria-label="Selo: ${s.top} ${s.main} ${s.sub}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%"><stop offset="0" stop-color="${g[0]}"/><stop offset=".6" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></radialGradient></defs><g class="ring">${dots}</g><circle cx="50" cy="50" r="44" fill="url(#${id})"/><circle cx="50" cy="50" r="38" fill="none" stroke="${g[2]}" stroke-width=".8" opacity=".6"/></svg><b>${s.top}<em>${s.main}</em>${s.sub}</b></div>`;
+}
+{
+  const grid = $('#cat-grid');
+  grid.innerHTML = CATALOG.map((w, i) => `<li class="wcard" data-type="${w.type}" style="--i:${i};--tone:${w.tone}">
+    <button type="button" data-k="${i}" aria-haspopup="dialog">
+      <div class="wc-stage">${sealHTML(w.seal)}<img src="img/cat/${w.k}.webp" alt="Garrafa de ${w.name} ${w.year}" width="254" height="745" loading="lazy"></div>
+      <div class="wc-body"><h3>${w.name}</h3><span class="wc-price" data-assumed>${w.price}</span><p class="wc-meta">${TYPE[w.type]} · ${w.year} · DOC Alentejo</p><span class="wc-more">Ver ficha técnica <i>→</i></span></div>
+    </button></li>`).join('');
+  const cards = $$('.wcard', grid);
+  // cards rise in, one after another, when the grid comes into view
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+  cards.forEach(c => io.observe(c));
+
+  // filters: the grid reflows with a view transition where the browser has one
+  const fbtn = $$('.filters button');
+  fbtn.forEach(b => b.addEventListener('click', () => {
+    const f = b.dataset.f;
+    fbtn.forEach(x => x.setAttribute('aria-pressed', x === b));
+    cards.forEach((c, i) => { c.style.viewTransitionName = 'wc' + i; c.style.setProperty('--i', 0); c.classList.add('in'); });
+    const apply = () => cards.forEach(c => c.classList.toggle('out', f !== 'all' && c.dataset.type !== f));
+    if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
+  }));
+
+  // ficha técnica
+  const sheet = $('#sheet');
+  let cur = 0;
+  const fill = i => {
+    const w = CATALOG[i]; cur = i;
+    sheet.style.setProperty('--tone', w.tone); sheet.style.setProperty('--tone-d', w.toneD);
+    const img = $('.sh-bottle', sheet); img.src = `img/cat/${w.k}.webp`; img.alt = `Garrafa de ${w.name} ${w.year}`;
+    $('.sh-seal', sheet).outerHTML = sealHTML(w.seal, 'sh-seal');
+    $('.sh-kicker', sheet).textContent = `${TYPE[w.type]} · ${w.year}`;
+    $('#sh-name').textContent = w.name;
+    $('.sh-notes', sheet).textContent = w.notes;
+    $$('.sh-bars span', sheet).forEach((s, k) => s.style.setProperty('--v', w.bars[k]));
+    $('.spec', sheet).innerHTML = Object.entries(w.spec).map(([dt, dd], k) => `<div style="--i:${k}"${dt === 'Harmonização' ? ' class="wide"' : ''}><dt>${dt}</dt><dd>${dd}</dd></div>`).join('');
+    $('.sh-price', sheet).textContent = w.price;
+    $('.sh-foot [data-order]', sheet).dataset.order = w.k;
+    // replay the entrance animations
+    for (const el of [img, $('.sh-seal', sheet)]) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  };
+  const step = d => {
+    const vis = CATALOG.map((_, i) => i).filter(i => !cards[i].classList.contains('out'));
+    const n = vis[(vis.indexOf(cur) + d + vis.length) % vis.length];
+    if (reduce) { fill(n); return; }
+    sheet.classList.add('swap'); setTimeout(() => { fill(n); sheet.classList.remove('swap'); }, 200);
+  };
+  let opener = null;
+  grid.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; opener = b; fill(+b.dataset.k); sheet.showModal(); if (lenis) lenis.stop(); });
+  sheet.addEventListener('close', () => { if (lenis) lenis.start(); if (opener) opener.focus(); });
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  $('.sh-close', sheet).addEventListener('click', () => sheet.close());
+  $('.sh-prev', sheet).addEventListener('click', () => step(-1));
+  $('.sh-next', sheet).addEventListener('click', () => step(1));
+  sheet.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  $('.sh-foot .btn', sheet).addEventListener('click', e => {
+    e.preventDefault(); $('#f-exp').value = e.currentTarget.dataset.order; sheet.close();
+    const el = $('#encomendar'); if (lenis) lenis.scrollTo(el, { duration: 1.2 }); else el.scrollIntoView();
+  });
+}
+
 /* scenery photo per chapter */
 const scenery = $$('.scenery img');
 const showScene = i => scenery.forEach(im => im.classList.toggle('on', +im.dataset.i === i));
 
 /* ---------- 3D bottle ---------- */
-function labelTexture(k) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
-  const x = c.getContext('2d'); x.textAlign = 'center';
-  const grain = (a) => { for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(40,30,20,${Math.random() * a})`; x.fillRect(Math.random() * 1024, Math.random() * 512, 1.5, 1.5); } };
-  if (k === 'papaluas') {
-    x.fillStyle = '#0f6a4d'; x.fillRect(0, 0, 1024, 512); grain(0.04);
-    x.fillStyle = '#e9efe9'; x.font = '600 64px "Hanken Grotesk", sans-serif'; x.fillText('PAPALUAS', 512, 120);
-    // the moon in dots
-    for (let r = 0; r < 14; r++) for (let cc = 0; cc < 30; cc++) {
-      const px = 512 - 150 + cc * 10.4, py = 170 + r * 10.4, d = Math.hypot(px - 512, py - 238);
-      const lit = 1 - Math.min(1, d / 120); x.globalAlpha = 0.25 + lit * 0.75; x.fillStyle = '#dfe7df';
-      x.beginPath(); x.arc(px, py, 1.6 + lit * 2.4, 0, Math.PI * 2); x.fill();
-    }
-    x.globalAlpha = 1; x.fillStyle = '#e9efe9'; x.font = '600 30px "Hanken Grotesk", sans-serif'; x.fillText('RESERVA', 512, 360);
-    x.font = '18px "Hanken Grotesk", sans-serif'; x.fillText('VINHO BRANCO  |  WHITE WINE', 512, 396); x.fillText('DOC ALENTEJO  ·  2024', 512, 422);
-  } else if (k === 'sacrificio') {
-    x.fillStyle = '#c4d29c'; x.fillRect(0, 0, 1024, 512); grain(0.05);
-    // copper rosette
-    x.save(); x.translate(512, 140); x.strokeStyle = '#a8683a'; x.lineWidth = 3;
-    for (let i = 0; i < 6; i++) { x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(22, -38); x.lineTo(0, -60); x.lineTo(-22, -38); x.closePath(); x.stroke(); }
-    x.restore();
-    x.fillStyle = '#3c4a2a'; x.font = '62px Gloock, serif'; x.fillText('SACRIFÍCIO', 512, 290);
-    x.font = '18px "Hanken Grotesk", sans-serif'; x.fillStyle = '#56603e'; x.fillText('VINHO TINTO  ·  DOC ALENTEJO', 512, 340);
-    x.fillText('GONÇALO CARAPETO', 512, 420);
-  } else {
-    x.fillStyle = '#f4f3ef'; x.fillRect(0, 0, 1024, 512); grain(0.03);
-    x.fillStyle = '#1d1f2a'; x.font = '600 58px "Hanken Grotesk", sans-serif'; x.fillText('OSTIUM', 512, 92);
-    x.fillStyle = '#2c3f8f'; x.font = '18px "Hanken Grotesk", sans-serif'; x.fillText('COLHEITA SELECIONADA', 512, 124);
-    // the carved doorway, in blue ink
-    x.strokeStyle = '#2c3f8f'; x.lineWidth = 3; x.strokeRect(452, 160, 120, 190); x.lineWidth = 2;
-    x.beginPath(); x.moveTo(440, 160); x.lineTo(512, 140); x.lineTo(584, 160); x.stroke();
-    x.strokeRect(466, 176, 92, 158); x.beginPath(); x.moveTo(512, 176); x.lineTo(512, 334); x.stroke();
-    for (let i = 0; i < 10; i++) { x.beginPath(); x.arc(470 + Math.random() * 84, 190 + Math.random() * 130, 4 + Math.random() * 8, 0, Math.PI * 2); x.stroke(); }
-    x.fillStyle = '#1d1f2a'; x.font = '20px "Hanken Grotesk", sans-serif'; x.fillText('2024', 512, 395);
-    x.font = '16px "Hanken Grotesk", sans-serif'; x.fillText('VINHO TINTO  |  RED WINE', 512, 425); x.fillText('DOC ALENTEJO PORTUGAL', 512, 448);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
-
-const RANGE = {
-  papaluas: { glass: 0x1d3a2a, atten: 0.5, wine: 0xa8781c, cap: 0x0f6a4d, grape: 0x8d9a3a, sheen: 0xe6e9b0, must: 0xc89a3a },
-  sacrificio: { glass: 0x1b2a1c, atten: 0.45, wine: 0x4a0612, cap: 0x8a7434, grape: 0x2a1030, sheen: 0x8a7aa0, must: 0x5a0716 },
-  ostium: { glass: 0x1c2a20, atten: 0.45, wine: 0x4a0612, cap: 0x231a1c, grape: 0x2a1030, sheen: 0x8a7aa0, must: 0x5a0716 },
-};
-
-function makeBottle() {
-  const g = new THREE.Group();
-  const P = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
-  const glassProfile = P([[0, 0.16], [0.18, 0.12], [0.3, 0.02], [0.36, 0.0], [0.375, 0.06], [0.378, 0.3], [0.378, 1.9], [0.36, 2.06], [0.3, 2.22], [0.2, 2.38], [0.145, 2.52], [0.132, 2.66], [0.132, 2.9], [0.148, 2.93], [0.148, 3.0], [0.118, 3.0]]);
-  const glass = new THREE.Mesh(new THREE.LatheGeometry(glassProfile, 96), new THREE.MeshPhysicalMaterial({
-    metalness: 0, roughness: 0.06, transmission: 1, thickness: 0.35, ior: 1.5,
-    clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.3, transparent: true, side: THREE.DoubleSide
-  }));
-  const liqProfile = P([[0, 0.19], [0.17, 0.15], [0.29, 0.05], [0.352, 0.05], [0.356, 0.12], [0.356, 1.86], [0.335, 2.04], [0, 2.04]]);
-  const liquid = new THREE.Mesh(new THREE.LatheGeometry(liqProfile, 72), new THREE.MeshPhysicalMaterial({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1, sheen: 0.4 }));
-  const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.5, 40), new THREE.MeshStandardMaterial({ color: 0xc89d6a, roughness: 0.9 }));
-  cork.position.y = 2.76;
-  const capProfile = P([[0.137, 2.5], [0.137, 2.53], [0.142, 2.62], [0.152, 2.9], [0.155, 2.97], [0.15, 3.02], [0.0, 3.025]]);
-  const capsule = new THREE.Mesh(new THREE.LatheGeometry(capProfile, 64), new THREE.MeshPhysicalMaterial({ metalness: 0.85, roughness: 0.32, clearcoat: 0.5, side: THREE.DoubleSide }));
-  const len = Math.PI * 1.05;
-  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.381, 0.381, 0.88, 64, 1, true, -len / 2, len),
-    new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide, transparent: true }));
-  label.position.y = 1.12;
-  g.add(liquid, glass, cork, capsule, label);
-  g.userData = { glass, liquid, cork, capsule, label };
-  return g;
-}
-
 function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -287,12 +317,9 @@ function start() {
   const col = new THREE.Color();
   function paint(k) {
     const o = RANGE[k];
-    glass.material.color.set(o.glass); glass.material.attenuationColor = col.set(o.glass).clone(); glass.material.attenuationDistance = o.atten;
-    liquid.material.color.set(o.wine); liquid.material.sheenColor = new THREE.Color(o.wine);
-    capsule.material.color.set(o.cap);
+    paintBottle(bottle, k, labels);
     grapeMat.color.set(o.grape); grapeMat.sheenColor = new THREE.Color(o.sheen);
     mustMat.color.set(o.must); mustMat.attenuationColor = new THREE.Color(o.must);
-    label.material.map = labels[k] ||= labelTexture(k); label.material.needsUpdate = true;
   }
   paint('papaluas');
   // swap: the wine drains, the bottle turns once, and refills in the new colour
