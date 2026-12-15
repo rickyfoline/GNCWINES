@@ -4,16 +4,16 @@ IDEA    the bottle opens chapter by chapter over the Alentejo it came from, then
 PICTURE one interactive Three.js bottle over real photographs; glasses, talhas, cork oaks, candlelit tables, Fortaleza at dusk
 COLOUR  night aubergine for the bottle's world; ochre and terracotta from Alentejo walls and clay talhas;
         lime-wash for reading; a deep sea teal for ordering; each wine repaints its own section
-TYPE    Gloock for names and headings, Cormorant italic for the one flourish word, Hanken Grotesk for reading
+TYPE    Bodoni Moda for names and headings (italic for the flourish word), Raleway (from the GNC brochure) for reading
 */
 :root{
   --night:#0a0f1f; --night-2:#111a33; --bord:#5a0d1c; --wine:#8c1c2e;
   --ocre:#c9a45c; --ocre-ink:#1c1408; --green:#0f4a39; --terra:#b4532f; --terra-2:#8e3c20;
   --cal:#f5efe4; --cal-2:#ebe2d2; --ink:#21140f; --ink-2:#5a4a42;
   --sea:#0d2a66; --sea-2:#163a85; --cobalt:#123a8c; --cobalt-2:#1d4cae; --on-dark:#f6efe6; --on-dark-2:#d2c3b8;
-  --display:"Gloock","Times New Roman",serif;
-  --flour:"Cormorant Garamond","Gloock",serif;
-  --body:"Hanken Grotesk",system-ui,sans-serif;
+  --display:"Bodoni Moda","Didot","Times New Roman",serif;
+  --flour:"Bodoni Moda","Didot",serif;
+  --body:"Raleway",system-ui,sans-serif;
   --ease-out:cubic-bezier(0.23,1,0.32,1);
   --ease-io:cubic-bezier(0.77,0,0.175,1);
   --r:16px; --wrap:1240px; --pad:max(5vw,20px);
@@ -482,3 +482,12 @@ form .btn{justify-self:start}
 @media (prefers-reduced-motion:reduce){.aw{opacity:1;transform:none}}
 .n-body .tag{font-size:17px}
 .pair-shot img{object-position:50% 62%}
+.seal.real{filter:drop-shadow(0 6px 10px rgb(0 0 0 / .35))}
+.seal.real img{width:100%;height:100%;object-fit:contain;animation:medal 5s var(--ease-io) infinite}
+@keyframes medal{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.seal.real img{animation:none}}
+.maker-sig{width:min(300px,100%)}
+.wc-stage .seal.real img{position:static;left:auto;bottom:auto;width:100%;height:100%;max-width:100%}
+h1,h2,h3,.close-type,.tag,.wc-price,.sh-price,.foot-brand,.pl-facts dd,.aw-score{font-optical-sizing:auto;font-weight:500}
+h1 em,h2 em,.close-type em,.maker-q,.step .num{font-weight:400}
+h1,h2,h3,.close-type{font-weight:600;letter-spacing:-0.025em}

@@ -153,9 +153,9 @@ if (!reduce && window.Lenis) {
 // Dados da brochura da GNC (Gonçalo Carapeto Wines). Preços: sob consulta, à espera do cliente.
 const AW = {
   bwc26: { metal: 'grand', top: 'Grande Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2026' },
-  cmb26: { metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2026' },
+  cmb26: { img: 'img/g/medalha-cmb-2026.webp', metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2026' },
   bwc24: { metal: 'gold', top: 'Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2024' },
-  cmb23: { metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2023' },
+  cmb23: { img: 'img/g/medalha-cmb-2023.webp', metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2023' },
   vps22: { metal: 'gold', top: 'Ouro', main: 'Concurso Vinhos da Península de Setúbal', short: 'Setúbal', sub: '2022' },
   vps21: { metal: 'silver', top: 'Prata', main: 'Concurso Vinhos da Península de Setúbal', short: 'Setúbal', sub: '2021' },
   bwc20: { metal: 'gold', top: 'Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2020' },
@@ -197,6 +197,7 @@ let sealN = 0;
 const METAL = { gold: ['#f3dc94', '#c9a45c', '#8a6a2a'], grand: ['#fff1b8', '#e0b443', '#7a5512'], silver: ['#f1f3f5', '#b9c0c7', '#6e767e'] };
 function sealHTML(s, extra = '') {
   if (!s) return `<div class="${extra} seal empty" title="Espaço para selo de conquista"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" class="ring"/></svg><b>Espaço para selo</b></div>`;
+  if (s.img) return `<div class="${extra} seal real"><img src="${s.img}" alt="Medalha: ${s.top}, ${s.main} ${s.sub}" width="240" height="224"></div>`;
   const g = METAL[s.metal];
   const id = 'sg' + (sealN++);
   const dots = Array.from({ length: 24 }, (_, i) => `<circle cx="${(50 + 46 * Math.cos(i / 24 * 6.283)).toFixed(1)}" cy="${(50 + 46 * Math.sin(i / 24 * 6.283)).toFixed(1)}" r="4.2" fill="${g[1]}"/>`).join('');
@@ -527,6 +528,6 @@ try { gl = canvas.getContext('webgl2', { antialias: true, alpha: true }); } catc
 if (!gl) {
   document.documentElement.classList.add('no-gl');
 } else {
-  await document.fonts.load('80px Gloock').catch(() => {});
+  await Promise.all([document.fonts.load('62px "Bodoni Moda"'), document.fonts.load('600 64px Raleway')]).catch(() => {});
   start();
 }

@@ -21,32 +21,32 @@ export function labelTexture(k) {
   x.fillStyle = L.ground; x.fillRect(0, 0, 1024, 512);
   if (L.family === 'papaluas') {
     grain(0.04);
-    x.fillStyle = L.ink; x.font = '600 64px "Hanken Grotesk", sans-serif'; x.fillText('PAPALUAS', 512, 120);
+    x.fillStyle = L.ink; x.font = '600 64px Raleway, sans-serif'; x.fillText('PAPALUAS', 512, 120);
     for (let r = 0; r < 14; r++) for (let cc = 0; cc < 30; cc++) {
       const px = 362 + cc * 10.4, py = 170 + r * 10.4, d = Math.hypot(px - 512, py - 238);
       const lit = 1 - Math.min(1, d / 120); x.globalAlpha = 0.25 + lit * 0.75; x.fillStyle = L.ink;
       x.beginPath(); x.arc(px, py, 1.6 + lit * 2.4, 0, Math.PI * 2); x.fill();
     }
-    x.globalAlpha = 1; x.fillStyle = L.ink; x.font = '600 30px "Hanken Grotesk", sans-serif'; x.fillText(L.tier, 512, 360);
-    x.font = '18px "Hanken Grotesk", sans-serif'; x.fillText(L.kind, 512, 396); x.fillText('DOC ALENTEJO  ·  ' + L.year, 512, 422);
+    x.globalAlpha = 1; x.fillStyle = L.ink; x.font = '600 30px Raleway, sans-serif'; x.fillText(L.tier, 512, 360);
+    x.font = '18px Raleway, sans-serif'; x.fillText(L.kind, 512, 396); x.fillText('DOC ALENTEJO  ·  ' + L.year, 512, 422);
   } else if (L.family === 'sacrificio') {
     grain(0.05);
     x.save(); x.translate(512, 140); x.strokeStyle = L.rose; x.lineWidth = 3;
     for (let i = 0; i < 6; i++) { x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(22, -38); x.lineTo(0, -60); x.lineTo(-22, -38); x.closePath(); x.stroke(); }
     x.restore();
-    x.fillStyle = L.ink; x.font = '62px Gloock, serif'; x.fillText('SACRIFÍCIO', 512, 290);
-    x.font = '18px "Hanken Grotesk", sans-serif'; x.globalAlpha = .85; x.fillText(L.kind, 512, 340);
+    x.fillStyle = L.ink; x.font = '62px "Bodoni Moda", serif'; x.fillText('SACRIFÍCIO', 512, 290);
+    x.font = '18px Raleway, sans-serif'; x.globalAlpha = .85; x.fillText(L.kind, 512, 340);
     x.fillText('GONÇALO CARAPETO', 512, 420); x.globalAlpha = 1;
   } else {
     grain(0.03);
-    x.fillStyle = L.ink; x.font = '600 58px "Hanken Grotesk", sans-serif'; x.fillText('OSTIUM', 512, 92);
-    x.fillStyle = L.line; x.font = '18px "Hanken Grotesk", sans-serif'; x.fillText('COLHEITA SELECIONADA', 512, 124);
+    x.fillStyle = L.ink; x.font = '600 58px Raleway, sans-serif'; x.fillText('OSTIUM', 512, 92);
+    x.fillStyle = L.line; x.font = '18px Raleway, sans-serif'; x.fillText('COLHEITA SELECIONADA', 512, 124);
     x.strokeStyle = L.line; x.lineWidth = 3; x.strokeRect(452, 160, 120, 190); x.lineWidth = 2;
     x.beginPath(); x.moveTo(440, 160); x.lineTo(512, 140); x.lineTo(584, 160); x.stroke();
     x.strokeRect(466, 176, 92, 158); x.beginPath(); x.moveTo(512, 176); x.lineTo(512, 334); x.stroke();
     for (let i = 0; i < 10; i++) { x.beginPath(); x.arc(470 + rnd() * 84, 190 + rnd() * 130, 4 + rnd() * 8, 0, Math.PI * 2); x.stroke(); }
-    x.fillStyle = L.ink; x.font = '20px "Hanken Grotesk", sans-serif'; x.fillText(L.year, 512, 395);
-    x.font = '16px "Hanken Grotesk", sans-serif'; x.fillText(L.kind, 512, 425); x.fillText('DOC ALENTEJO PORTUGAL', 512, 448);
+    x.fillStyle = L.ink; x.font = '20px Raleway, sans-serif'; x.fillText(L.year, 512, 395);
+    x.font = '16px Raleway, sans-serif'; x.fillText(L.kind, 512, 425); x.fillText('DOC ALENTEJO PORTUGAL', 512, 448);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
