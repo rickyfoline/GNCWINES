@@ -9,9 +9,10 @@ Pasta de trabalho do site adaptado ao material que a GNC enviou (brochura, fotos
 
 ## O que mudou em relação ao template
 
-- **Catálogo:** os 7 vinhos reais da brochura, com fichas técnicas reais (castas, região, solo, vindima, estágio, álcool, acidez, pH, açúcares, temperatura). Garrafas recortadas da brochura, sem renders 3D novos.
+- **Catálogo:** os 7 vinhos reais da brochura, com fichas técnicas reais (castas, região, solo, vindima, estágio, álcool, acidez, pH, açúcares, temperatura). As fotos do Papaluas Branco Reserva, do Sacrifício Tinto Grande Reserva e do Ostium Tinto são renders das garrafas 3D (Blender, rótulos tirados das fotos do cliente); as restantes continuam recortadas da brochura.
 - **Prêmios:** nova parede com as 7 medalhas dos diplomas e a crítica de 18,5 pontos da Revista Paixão pelo Vinho. Os selos do catálogo só aparecem nas colheitas premiadas; as restantes mantêm o "Espaço para selo".
 - **Dois lugares:** a vinha em Monsaraz (7 ha, 255 m, sequeiro, 4 000 kg/ha) e a adega no Escoural.
+- **Garrafa 3D:** o Papaluas, o Sacrifício e o Ostium do topo e do tour usam os modelos reais em `models/` (um .glb por vinho, feito no Blender a partir das fotos). Se um modelo não carregar, aparece a garrafa desenhada de antes.
 - **Tour 3D:** textos com a história real (assinatura, rótulo, vinha, vindima noturna, inox, carvalho francês). Os fundos passaram a ser fotos da GNC. O tanque do capítulo 4 passou a inox.
 - **Vídeos:** três vídeos verticais (vindima noturna, Papaluas entre as folhas, vinha com Monsaraz). Só carregam quando aparecem no ecrã e têm botão de pausa.
 - **Visitas:** a adega, a loja e a sala de provas no Escoural, mais os arredores (Gruta do Escoural, anta, castelo de Montemor).

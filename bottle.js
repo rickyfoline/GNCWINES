@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from './lib/GLTFLoader.js';
 
 /* Labels drawn on a canvas, one look per wine. Three are the real GNC labels as seen on
    Instagram (Papaluas Branco, Sacrifício, Ostium); the other three are placeholders in the
@@ -78,16 +79,62 @@ export function makeBottle() {
   const label = new THREE.Mesh(new THREE.CylinderGeometry(0.381, 0.381, 0.88, 64, 1, true, -len / 2, len),
     new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide, transparent: true }));
   label.position.y = 1.12;
+  label.userData.y0 = 1.12;
   g.add(liquid, glass, cork, capsule, label);
   g.userData = { glass, liquid, cork, capsule, label };
+  // keep the procedural parts so wines without a real model can fall back to them
+  g.userData.proc = { glass: [glass.geometry, glass.material], capsule: [capsule.geometry, capsule.material], label: [label.geometry, label.material] };
   return g;
+}
+
+/* Real bottles: modelled in Blender from the client's photos (labels and capsules
+   are the real artwork, unwrapped from the photos). One .glb per wine, made of three
+   meshes: *_glass, *_label, *_capsule. Scaled so every bottle is 3 units tall, like
+   the procedural one, so the tour animation keeps working. */
+const MODELS = {
+  papaluas: 'models/Papaluas_Branco_Reserva_2024.glb',
+  sacrificio: 'models/Sacrificio_Grande_Reserva_2019.glb',
+  ostium: 'models/Ostium_Colheita_Selecionada.glb',
+};
+const REAL = {};
+export function loadRealBottles() {
+  const loader = new GLTFLoader();
+  return Promise.all(Object.entries(MODELS).map(([k, url]) => loader.loadAsync(url).then(gltf => {
+    const root = gltf.scene; root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root), s = 3 / (box.max.y - box.min.y);
+    const parts = {};
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const part = ['glass', 'label', 'capsule'].find(p => o.name.toLowerCase().includes(p)); if (!part) return;
+      const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      geo.translate(0, -box.min.y, 0); geo.scale(s, s, s);
+      const mat = o.material;
+      if (mat.map) { mat.map.anisotropy = 8; }
+      let y0 = 0;
+      if (part === 'label') { geo.computeBoundingBox(); y0 = (geo.boundingBox.min.y + geo.boundingBox.max.y) / 2; geo.translate(0, -y0, 0); mat.transparent = true; }
+      parts[part] = { geo, mat, y0 };
+      if (part === 'glass') { geo.computeBoundingBox(); parts.radius = Math.max(geo.boundingBox.max.x, geo.boundingBox.max.z); }
+    });
+    if (parts.glass && parts.label && parts.capsule) REAL[k] = parts;
+  }).catch(() => {})));
 }
 
 /* Paint a bottle (made by makeBottle) as one of the wines in RANGE. */
 export function paintBottle(b, k, cache = {}) {
-  const o = RANGE[k], { glass, liquid, capsule, label } = b.userData;
-  glass.material.color.set(o.glass); glass.material.attenuationColor = new THREE.Color(o.glass); glass.material.attenuationDistance = o.atten;
+  const o = RANGE[k], { glass, liquid, capsule, label, proc } = b.userData;
+  const r = REAL[k];
   liquid.material.color.set(o.wine); liquid.material.sheenColor = new THREE.Color(o.wine);
+  if (r) {
+    glass.geometry = r.glass.geo; glass.material = r.glass.mat;
+    capsule.geometry = r.capsule.geo; capsule.material = r.capsule.mat;
+    label.geometry = r.label.geo; label.material = r.label.mat; label.userData.y0 = r.label.y0;
+    liquid.userData.sxz = Math.min(1, (r.radius - 0.02) / 0.356);
+    glass.userData.real = true;
+    return;
+  }
+  [glass.geometry, glass.material] = proc.glass; [capsule.geometry, capsule.material] = proc.capsule; [label.geometry, label.material] = proc.label;
+  label.userData.y0 = 1.12; liquid.userData.sxz = 1; glass.userData.real = false;
+  glass.material.color.set(o.glass); glass.material.attenuationColor = new THREE.Color(o.glass); glass.material.attenuationDistance = o.atten;
   capsule.material.color.set(o.cap);
   label.material.map = cache[k] ||= labelTexture(k); label.material.needsUpdate = true;
 }

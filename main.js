@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
-import { RANGE, makeBottle, paintBottle } from './bottle.js';
+import { RANGE, makeBottle, paintBottle, loadRealBottles } from './bottle.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -364,6 +364,7 @@ function start() {
   // swap: the wine drains, the bottle turns once, and refills in the new colour
   const fx = { dip: 0, turn: 0 };
   let current = 'papaluas';
+  loadRealBottles().then(() => paint(current));
   setBottle = k => {
     if (k === current) return; current = k;
     if (reduce) { paint(k); return; }
@@ -460,7 +461,7 @@ function start() {
       cork.rotation.z = k1 * 0.35 + k2 * 0.6; cork.visible = k2 < 0.98;
 
       const L1 = ease(clamp01(s.label)), L2 = ease(clamp01(s.label - 1));
-      toLocal(label, -L1 * 1.45 - L2 * 2.2, 1.12 + L1 * 0.15 + L2 * 0.6, L1 * 0.7);
+      toLocal(label, -L1 * 1.45 - L2 * 2.2, label.userData.y0 + L1 * 0.15 + L2 * 0.6, L1 * 0.7);
       label.rotation.y = -ry * L1 + L1 * 0.35;
       label.scale.setScalar(1 + L1 * 0.3);
       label.material.opacity = 1 - L2; label.visible = L2 < 0.98;
@@ -468,9 +469,10 @@ function start() {
       const gq = ease(clamp01(s.glass));
       glass.position.set(0, gq * 3.2, 0); glass.scale.setScalar(1 + gq * 0.15);
       glass.material.opacity = 1 - gq; glass.visible = gq < 0.9;
+      if (glass.userData.real) glass.material.transparent = gq > 0.001;
 
       const lq = clamp01(s.liquid) * (1 - fx.dip * 0.92);
-      liquid.scale.set(1, Math.max(lq, 0.001), 1); liquid.visible = lq > 0.02;
+      const sxz = liquid.userData.sxz || 1; liquid.scale.set(sxz, Math.max(lq, 0.001), sxz); liquid.visible = lq > 0.02 && !glass.userData.real;
 
       const mu = ease(clamp01(s.must));
       must.scale.setScalar(Math.max(mu * (1 + Math.sin(idle * 1.6) * 0.03), 0.0001));
