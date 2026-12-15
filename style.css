@@ -491,3 +491,5 @@ form .btn{justify-self:start}
 h1,h2,h3,.close-type,.tag,.wc-price,.sh-price,.foot-brand,.pl-facts dd,.aw-score{font-optical-sizing:auto;font-weight:500}
 h1 em,h2 em,.close-type em,.maker-q,.step .num{font-weight:400}
 h1,h2,h3,.close-type{font-weight:600;letter-spacing:-0.025em}
+.aw-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.awards{height:auto!important;min-height:100vh;padding:112px 0 80px}

@@ -153,6 +153,7 @@ if (!reduce && window.Lenis) {
 // Dados da brochura da GNC (Gonçalo Carapeto Wines). Preços: sob consulta, à espera do cliente.
 const AW = {
   bwc26: { metal: 'grand', top: 'Grande Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2026' },
+  cmb26m: { metal: 'gold', top: 'CMB Merit', main: 'Concours Mondial de Bruxelles', short: '87,9', sub: '2026' },
   cmb26: { img: 'img/g/medalha-cmb-2026.webp', metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2026' },
   bwc24: { metal: 'gold', top: 'Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2024' },
   cmb23: { img: 'img/g/medalha-cmb-2023.webp', metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2023' },
@@ -163,6 +164,7 @@ const AW = {
 const AWARDS = [
   ['bwc26', 'Sacrifício Branco Grande Reserva 2024'],
   ['cmb26', 'Papaluas Branco Reserva 2024'],
+  ['cmb26m', 'Sacrifício Branco Grande Reserva 2024 · 87,9 pontos'],
   ['bwc24', 'Papaluas Tinto 2021'],
   ['cmb23', 'Sacrifício Branco Grande Reserva 2021'],
   ['vps22', 'Sacrifício Branco Grande Reserva, Antão Vaz'],
@@ -183,7 +185,7 @@ const CATALOG = [
     notes: 'Nasce de um projeto pessoal e homenageia as conquistas alcançadas. 18,5 pontos na Revista Paixão pelo Vinho.', bars: [.9, .75, .6, .8],
     spec: { Castas: 'Touriga Nacional, Syrah', Região: 'Vinho Regional Península de Setúbal', Solo: 'Argila e arenito calcário', Vindima: 'Manual, de manhã', Vinificação: 'Maceração de 72 h', Estágio: '12 meses em carvalho francês', Álcool: '15,3% vol', 'Acidez total': '6,4 g/L', pH: '3,70', Açúcares: '0,6 g/L', Servir: '18 °C' } },
   { k: 'sacrificioBranco', name: 'Sacrifício Branco', sub: 'Grande Reserva', type: 'branco', year: '2024', region: 'Península de Setúbal', tone: '#9db86a', toneD: '#34421f', seal: AW.bwc26,
-    notes: 'Antão Vaz de arenito calcário, do inox ao carvalho francês. Grande Ouro no Brazil Wine Challenge 2026.', bars: [.7, .15, .65, .7],
+    notes: 'Damasco, pera e citrinos; boca fresca e complexa. Grande Ouro no Brazil Wine Challenge 2026 e CMB Merit em Bruxelas, com 87,9 pontos.', bars: [.7, .15, .65, .7],
     spec: { Castas: 'Antão Vaz', Região: 'Vinho Regional Península de Setúbal', Solo: 'Arenito calcário', Vinificação: 'Fermentação em inox', Estágio: '6 meses em carvalho francês', Álcool: '13,5% vol', 'Acidez total': '5,7 g/L', pH: '3,30', Açúcares: '3,1 g/L', Servir: '10 °C' } },
   { k: 'ostiumBranco', name: 'Ostium Branco', sub: 'Reserva', type: 'branco', year: '2024', region: 'DOC Alentejo', tone: '#3f8a6a', toneD: '#16302a', seal: null,
     notes: 'Ostium é a palavra romana para portal. Maçã verde e abacaxi, para pratos exóticos e mediterrâneos.', bars: [.5, .1, .7, .8],
@@ -207,7 +209,7 @@ function sealHTML(s, extra = '') {
 {
   const grid = $('#aw-grid');
   grid.innerHTML = AWARDS.map(([a, wine], i) => { const s = AW[a]; return `<li class="aw" style="--i:${i}">${sealHTML(s, 'aw-seal')}<div><p class="aw-k">${s.top} · ${s.sub}</p><h3>${s.main}</h3><p class="aw-w">${wine}</p></div></li>`; }).join('')
-    + `<li class="aw aw-press" style="--i:7"><p class="aw-score">18,5<small>pontos</small></p><div><p class="aw-k">Crítica · 2022</p><h3>Revista Paixão pelo Vinho</h3><p class="aw-w">Sacrifício Tinto Grande Reserva 2019 · <a href="https://revistapaixaopelovinho.com/sacrificio/" target="_blank" rel="noopener">ler a crítica</a></p></div></li>`;
+    + `<li class="aw aw-press" style="--i:8"><p class="aw-score">18,5<small>pontos</small></p><div><p class="aw-k">Crítica · 2022</p><h3>Revista Paixão pelo Vinho</h3><p class="aw-w">Sacrifício Tinto Grande Reserva 2019 · <a href="https://revistapaixaopelovinho.com/sacrificio/" target="_blank" rel="noopener">ler a crítica</a></p></div></li>`;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.2 });
   $$('.aw', grid).forEach(c => io.observe(c));
 }
