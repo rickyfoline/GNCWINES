@@ -198,7 +198,7 @@ const TYPE = { tinto: 'Tinto', branco: 'Branco' };
 let sealN = 0;
 const METAL = { gold: ['#f3dc94', '#c9a45c', '#8a6a2a'], grand: ['#fff1b8', '#e0b443', '#7a5512'], silver: ['#f1f3f5', '#b9c0c7', '#6e767e'] };
 function sealHTML(s, extra = '') {
-  if (!s) return `<div class="${extra} seal empty" title="Espaço para selo de conquista"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" class="ring"/></svg><b>Espaço para selo</b></div>`;
+  if (!s) return extra ? `<div class="${extra}" hidden></div>` : '';
   if (s.img) return `<div class="${extra} seal real"><img src="${s.img}" alt="Medalha: ${s.top}, ${s.main} ${s.sub}" width="240" height="224"></div>`;
   const g = METAL[s.metal];
   const id = 'sg' + (sealN++);
