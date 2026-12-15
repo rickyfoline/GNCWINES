@@ -8,17 +8,17 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* ---------- content ---------- */
 const WINES = {
-  papaluas: { name: 'Papaluas Branco Reserva', grapes: 'Branco Reserva 2024 · DOC Alentejo · 12,5%', notes: 'Medalha de prata no Concours Mondial de Bruxelles 2026. Um branco de caráter e elegância, para a mesa e para a noite.', bars: [.6, .15, .75, .7], price: 'R$ 189', temp: 'servir a 10 °C', img: 'img/c/papaluas.webp' },
-  sacrificio: { name: 'Sacrifício', grapes: 'Tinto · DOC Alentejo', notes: 'O tinto que recebe as visitas no wine shop de Évora. Fruta madura e taninos que pedem carne.', bars: [.8, .7, .5, .75], price: 'R$ 159', temp: 'servir a 16 °C', img: 'img/c/sacrificio.webp' },
-  ostium: { name: 'Ostium Colheita Selecionada', grapes: 'Tinto Colheita Selecionada 2024 · DOC Alentejo', notes: 'Ostium quer dizer porta. No rótulo, um portal antigo de Évora; no copo, um tinto aberto e generoso.', bars: [.7, .55, .55, .85], price: 'R$ 129', temp: 'servir a 16 °C', img: 'img/c/ostium.webp' },
+  papaluas: { name: 'Papaluas Branco Reserva', order: 'papaluasReserva', grapes: 'Branco Reserva 2024 · DOC Alentejo · 12,4%', notes: 'Há luas que se contemplam. Outras, saboreiam-se. Roupeiro e Arinto colhidos de noite, prata no Concours Mondial de Bruxelles 2026.', bars: [.55, .1, .75, .7], temp: 'servir a 8 °C', img: 'img/g/papaluas-reserva.webp' },
+  sacrificio: { name: 'Sacrifício Tinto Grande Reserva', order: 'sacrificioTinto', grapes: 'Tinto Grande Reserva 2019 · Península de Setúbal · 15,3%', notes: 'Nasce de um projeto pessoal e homenageia as conquistas alcançadas. Touriga Nacional e Syrah, 12 meses em carvalho francês.', bars: [.9, .75, .6, .8], temp: 'servir a 18 °C', img: 'img/g/sacrificio-tinto.webp' },
+  ostium: { name: 'Ostium Tinto', order: 'ostiumTinto', grapes: 'Tinto Colheita Selecionada 2024 · DOC Alentejo · 14%', notes: 'Ostium é a palavra romana para portal. Quatro castas do Alentejo, rubi intenso, fruta vermelha e taninos macios.', bars: [.7, .5, .5, .85], temp: 'servir a 18 °C', img: 'img/c/ostium.webp' },
 };
 const DISHES = [
   ['papaluas', 'A frescura do branco corta a gordura do pirão e aguenta o tempero do caranguejo.'],
-  ['papaluas', 'Peixe, leite de coco e coentro pedem um branco com corpo e acidez. É o Papaluas.'],
-  ['sacrificio', 'O sal da carne de sol amacia os taninos do tinto, e a manteiga de garrafa fecha o par.'],
-  ['ostium', 'Feijão, queijo coalho e nata pedem um tinto generoso, mas sem peso. O Ostium tem a medida certa.'],
-  ['papaluas', 'Queijo coalho tostado e um branco gelado. Salgado com fresco, como uma tarde na Beira-Mar.'],
-  ['sacrificio', 'Gordura na brasa e um tinto do Alentejo com estrutura: o par mais simples do churrasco.'],
+  ['papaluas', 'Peixe, leite de coco e coentro pedem um branco fresco, com acidez. É o Papaluas.'],
+  ['sacrificio', 'O sal da carne de sol encontra um tinto de estrutura, e a manteiga de garrafa fecha o par.'],
+  ['ostium', 'Feijão, queijo coalho e nata pedem um tinto generoso, mas de taninos macios. O Ostium tem a medida certa.'],
+  ['papaluas', 'Queijo coalho tostado e um branco a 8 °C. Salgado com fresco, como uma tarde na Beira-Mar.'],
+  ['sacrificio', 'Gordura na brasa e um tinto de 15% com 12 meses de carvalho: o par mais simples do churrasco.'],
 ];
 
 /* ---------- UI ---------- */
@@ -26,7 +26,7 @@ const nav = $('.nav');
 const cellar = $('#vinhos');
 const navObs = () => {
   const y = 40;
-  const onLight = $$('.light, .cellar:not([data-wine=papaluas])').some(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+  const onLight = $$('.light, .places, .cellar:not([data-wine=papaluas])').some(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
   nav.classList.toggle('on-light', onLight);
   nav.classList.toggle('solid', !onLight && scrollY > innerHeight * 0.6);
 };
@@ -80,8 +80,8 @@ function selectWine(key, from) {
     $('.w-grapes', panel).textContent = w.grapes;
     $('.w-notes', panel).textContent = w.notes;
     $$('.bars span', panel).forEach((s, i) => s.style.setProperty('--v', w.bars[i]));
-    $('.w-price', panel).innerHTML = `<span data-assumed>${w.price}</span><small>${w.temp}</small>`;
-    $('[data-order]', panel).dataset.order = key;
+    $('.w-price', panel).innerHTML = `<span>Sob consulta</span><small>${w.temp}</small>`;
+    $('[data-order]', panel).dataset.order = w.order;
     panel.classList.remove('swap');
   };
   if (reduce) fill(); else { panel.classList.add('swap'); setTimeout(fill, 220); }
@@ -120,7 +120,7 @@ function selectWine(key, from) {
       $('.pair-shot img', card).src = w.img;
       $('.pair-name', card).textContent = w.name;
       $('.pair-why', card).textContent = why;
-      $('[data-order]', card).dataset.order = key;
+      $('[data-order]', card).dataset.order = w.order;
       card.classList.remove('swap');
     };
     if (reduce) fill(); else { card.classList.add('swap'); setTimeout(fill, 260); }
@@ -150,48 +150,85 @@ if (!reduce && window.Lenis) {
 }
 
 /* ---------- catálogo ---------- */
-// Os dados de exemplo (castas, análises, preços, selos sem fonte) esperam a ficha real do cliente.
-const CATALOG = [
-  { k: 'papaluas', name: 'Papaluas Branco Reserva', type: 'branco', year: '2024', tone: '#0f6a4d', toneD: '#0b3d2f',
-    seal: { metal: 'silver', top: 'Prata', main: 'Bruxelas', sub: '2026' },
-    notes: 'Um branco de caráter e elegância, reconhecido entre os melhores do mundo.', bars: [.6, .15, .75, .7], price: 'R$ 189',
-    spec: { Castas: 'Antão Vaz, Arinto, Verdelho', Região: 'DOC Alentejo, Évora', Vinificação: 'Fermentação em inox a 14 °C', Estágio: '6 meses sobre borras finas', Álcool: '12,5% vol', 'Acidez total': '6,1 g/L', 'Açúcares': '1,2 g/L', Servir: '10 °C', Guarda: 'Até 2029', Harmonização: 'Peixe grelhado, caranguejo, queijos frescos' } },
-  { k: 'papaluasTinto', name: 'Papaluas Tinto Reserva', type: 'tinto', year: '2022', tone: '#2c3f7a', toneD: '#141d3a',
-    seal: { metal: 'gold', top: 'Melhor tinto', main: 'Alentejo', sub: '2025' },
-    notes: 'A lua cheia em versão tinta: fruta escura, especiaria e um final longo.', bars: [.85, .75, .5, .8], price: 'R$ 219',
-    spec: { Castas: 'Alicante Bouschet, Syrah, Aragonez', Região: 'DOC Alentejo, Évora', Vinificação: 'Maceração pelicular de 15 dias', Estágio: '12 meses em barrica de carvalho francês', Álcool: '14% vol', 'Acidez total': '5,4 g/L', 'Açúcares': '1,8 g/L', Servir: '16 a 18 °C', Guarda: 'Até 2034', Harmonização: 'Carne de sol, cabrito, queijos curados' } },
-  { k: 'sacrificio', name: 'Sacrifício Tinto', type: 'tinto', year: '2019', tone: '#8a9a5a', toneD: '#3c4a2a',
-    seal: { metal: 'gold', top: 'Ouro', main: 'Concurso', sub: '20XX' },
-    notes: 'O tinto que recebe as visitas no wine shop de Évora. Fruta madura e taninos firmes.', bars: [.8, .7, .5, .75], price: 'R$ 159',
-    spec: { Castas: 'Trincadeira, Aragonez, Alicante Bouschet', Região: 'DOC Alentejo, Évora', Vinificação: 'Lagar com pisa a pé', Estágio: '18 meses em barrica, 12 em garrafa', Álcool: '14,5% vol', 'Acidez total': '5,2 g/L', 'Açúcares': '2,0 g/L', Servir: '17 °C', Guarda: 'Até 2032', Harmonização: 'Picanha, javali, baião de dois' } },
-  { k: 'sacrificioBranco', name: 'Sacrifício Branco', type: 'branco', year: '2023', tone: '#c9b46a', toneD: '#4a4126',
-    seal: null,
-    notes: 'Branco de guarda, com estágio em madeira: fruta madura, avelã e frescura.', bars: [.7, .2, .65, .6], price: 'R$ 149',
-    spec: { Castas: 'Antão Vaz, Roupeiro', Região: 'DOC Alentejo, Évora', Vinificação: 'Fermentação parcial em barrica', Estágio: '8 meses em barrica usada', Álcool: '13% vol', 'Acidez total': '5,8 g/L', 'Açúcares': '1,5 g/L', Servir: '12 °C', Guarda: 'Até 2030', Harmonização: 'Peixada, bacalhau, aves' } },
-  { k: 'ostium', name: 'Ostium Colheita Selecionada', type: 'tinto', year: '2024', tone: '#3a52b0', toneD: '#141a33',
-    seal: null,
-    notes: 'Ostium quer dizer porta. No rótulo, um portal antigo de Évora; no copo, um tinto aberto e generoso.', bars: [.7, .55, .55, .85], price: 'R$ 129',
-    spec: { Castas: 'Aragonez, Trincadeira, Touriga Nacional', Região: 'DOC Alentejo, Évora', Vinificação: 'Fermentação em inox com remontagens', Estágio: '4 meses em inox', Álcool: '13,5% vol', 'Acidez total': '5,5 g/L', 'Açúcares': '2,2 g/L', Servir: '16 °C', Guarda: 'Até 2028', Harmonização: 'Massas, pizzas, petiscos de boteco' } },
-  { k: 'ostiumRose', name: 'Ostium Rosé', type: 'rose', year: '2025', tone: '#d98a86', toneD: '#5a2430',
-    seal: null,
-    notes: 'Rosé seco e leve, de prensagem direta. Morango, romã e uma ponta salina.', bars: [.35, .1, .8, .9], price: 'R$ 119',
-    spec: { Castas: 'Aragonez, Touriga Nacional', Região: 'Vinho Regional Alentejano', Vinificação: 'Prensagem direta, fermentação a 13 °C', Estágio: '3 meses em inox', Álcool: '12% vol', 'Acidez total': '6,0 g/L', 'Açúcares': '1,6 g/L', Servir: '8 °C', Guarda: 'Até 2027', Harmonização: 'Tapioca, camarão, praia' } },
+// Dados da brochura da GNC (Gonçalo Carapeto Wines). Preços: sob consulta, à espera do cliente.
+const AW = {
+  bwc26: { metal: 'grand', top: 'Grande Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2026' },
+  cmb26: { metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2026' },
+  bwc24: { metal: 'gold', top: 'Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2024' },
+  cmb23: { metal: 'silver', top: 'Prata', main: 'Concours Mondial de Bruxelles', short: 'Bruxelas', sub: '2023' },
+  vps22: { metal: 'gold', top: 'Ouro', main: 'Concurso Vinhos da Península de Setúbal', short: 'Setúbal', sub: '2022' },
+  vps21: { metal: 'silver', top: 'Prata', main: 'Concurso Vinhos da Península de Setúbal', short: 'Setúbal', sub: '2021' },
+  bwc20: { metal: 'gold', top: 'Ouro', main: 'Brazil Wine Challenge', short: 'Brasil', sub: '2020' },
+};
+const AWARDS = [
+  ['bwc26', 'Sacrifício Branco Grande Reserva 2024'],
+  ['cmb26', 'Papaluas Branco Reserva 2024'],
+  ['bwc24', 'Papaluas Tinto 2021'],
+  ['cmb23', 'Sacrifício Branco Grande Reserva 2021'],
+  ['vps22', 'Sacrifício Branco Grande Reserva, Antão Vaz'],
+  ['vps21', 'Sacrifício Tinto Grande Reserva 2019'],
+  ['bwc20', 'Sacrifício Tinto Grande Escolha 2017'],
 ];
-const TYPE = { tinto: 'Tinto', branco: 'Branco', rose: 'Rosé' };
+const CATALOG = [
+  { k: 'papaluasTinto', name: 'Papaluas Tinto', sub: 'Colheita Selecionada', type: 'tinto', year: '2024', region: 'DOC Alentejo', tone: '#2347b8', toneD: '#0e1d52', seal: null,
+    notes: 'Granada, fruta vermelha e preta, taninos macios. Um tinto de luar sereno.', bars: [.75, .55, .5, .85],
+    spec: { Castas: 'Aragonez, Alicante Bouschet', Região: 'DOC Alentejo', Solo: 'Argiloso granítico', Vindima: 'Noturna, rematada à mão', Vinificação: 'Maceração pré-fermentativa de 48 h', Estágio: '10 meses em carvalho francês', Álcool: '14,0% vol', 'Acidez total': '5,0 g/L', pH: '3,74', Açúcares: '0,9 g/L', Servir: '18 °C', Harmonização: 'Caça, carnes vermelhas, queijos fortes' } },
+  { k: 'papaluasReserva', name: 'Papaluas Branco', sub: 'Reserva', type: 'branco', year: '2024', region: 'DOC Alentejo', tone: '#0f7a52', toneD: '#0a3a2a', seal: AW.cmb26,
+    notes: 'Amarelo citrino e uma brisa do mar no nariz. Prata em Bruxelas, 2026.', bars: [.55, .1, .75, .7],
+    spec: { Castas: 'Roupeiro, Arinto', Região: 'DOC Alentejo', Vindima: 'Mecânica, noturna', Vinificação: 'Fermentação em inox', Estágio: '2 meses em carvalho francês', Álcool: '12,4% vol', 'Acidez total': '5,1 g/L', pH: '3,25', Açúcares: '0,8 g/L', Servir: '8 °C', Harmonização: 'Peixe, queijos fortes' } },
+  { k: 'papaluasSuperior', name: 'Papaluas Branco', sub: 'Superior', type: 'branco', year: '2023', region: 'Alentejo', tone: '#1d6b4f', toneD: '#0b2f24', seal: null,
+    notes: 'Do ano seco e quente de 2023: vinha de sequeiro aos pés de Monsaraz, vindima antecipada e um breve contacto com as películas.', bars: [.65, .15, .8, .65],
+    spec: { Castas: 'Roupeiro, Arinto', Região: 'Alentejo, Monsaraz', Vinha: 'Tradicional, de sequeiro', Vindima: 'Antecipada', Vinificação: 'Breve contacto pelicular', Estágio: '2 meses em barrica', Álcool: '13,4% vol', 'Acidez total': '6,0 g/L', pH: '3,35', Açúcares: '1,1 g/L', Servir: '8 °C' } },
+  { k: 'sacrificioTinto', name: 'Sacrifício Tinto', sub: 'Grande Reserva', type: 'tinto', year: '2019', region: 'Península de Setúbal', tone: '#c25a2a', toneD: '#4a1c0c', seal: AW.vps21,
+    notes: 'Nasce de um projeto pessoal e homenageia as conquistas alcançadas. 18,5 pontos na Revista Paixão pelo Vinho.', bars: [.9, .75, .6, .8],
+    spec: { Castas: 'Touriga Nacional, Syrah', Região: 'Vinho Regional Península de Setúbal', Solo: 'Argila e arenito calcário', Vindima: 'Manual, de manhã', Vinificação: 'Maceração de 72 h', Estágio: '12 meses em carvalho francês', Álcool: '15,3% vol', 'Acidez total': '6,4 g/L', pH: '3,70', Açúcares: '0,6 g/L', Servir: '18 °C' } },
+  { k: 'sacrificioBranco', name: 'Sacrifício Branco', sub: 'Grande Reserva', type: 'branco', year: '2024', region: 'Península de Setúbal', tone: '#9db86a', toneD: '#34421f', seal: AW.bwc26,
+    notes: 'Antão Vaz de arenito calcário, do inox ao carvalho francês. Grande Ouro no Brazil Wine Challenge 2026.', bars: [.7, .15, .65, .7],
+    spec: { Castas: 'Antão Vaz', Região: 'Vinho Regional Península de Setúbal', Solo: 'Arenito calcário', Vinificação: 'Fermentação em inox', Estágio: '6 meses em carvalho francês', Álcool: '13,5% vol', 'Acidez total': '5,7 g/L', pH: '3,30', Açúcares: '3,1 g/L', Servir: '10 °C' } },
+  { k: 'ostiumBranco', name: 'Ostium Branco', sub: 'Reserva', type: 'branco', year: '2024', region: 'DOC Alentejo', tone: '#3f8a6a', toneD: '#16302a', seal: null,
+    notes: 'Ostium é a palavra romana para portal. Maçã verde e abacaxi, para pratos exóticos e mediterrâneos.', bars: [.5, .1, .7, .8],
+    spec: { Castas: 'Antão Vaz, Arinto', Região: 'DOC Alentejo', Estágio: '2 meses em barrica', Álcool: '12,3% vol', 'Acidez total': '5,0 g/L', pH: '3,30', Açúcares: '1,9 g/L', Servir: '8 °C', Harmonização: 'Pratos exóticos e mediterrâneos' } },
+  { k: 'ostiumTinto', name: 'Ostium Tinto', sub: 'Colheita Selecionada', type: 'tinto', year: '2024', region: 'DOC Alentejo', tone: '#3a52b0', toneD: '#141a33', seal: null,
+    notes: 'Rubi intenso, fruta vermelha e taninos macios. Quatro castas do Alentejo num tinto aberto e generoso.', bars: [.7, .5, .5, .85],
+    spec: { Castas: 'Aragonez, Alicante Bouschet, Trincadeira, Moreto', Região: 'DOC Alentejo', Vinificação: 'Maceração pré-fermentativa de 48 h', Estágio: '10 meses em carvalho francês', Álcool: '14,0% vol', 'Acidez total': '5,0 g/L', pH: '3,76', Açúcares: '0,9 g/L', Servir: '18 °C' } },
+];
+const TYPE = { tinto: 'Tinto', branco: 'Branco' };
 let sealN = 0;
+const METAL = { gold: ['#f3dc94', '#c9a45c', '#8a6a2a'], grand: ['#fff1b8', '#e0b443', '#7a5512'], silver: ['#f1f3f5', '#b9c0c7', '#6e767e'] };
 function sealHTML(s, extra = '') {
   if (!s) return `<div class="${extra} seal empty" title="Espaço para selo de conquista"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" class="ring"/></svg><b>Espaço para selo</b></div>`;
-  const g = s.metal === 'gold' ? ['#f3dc94', '#c9a45c', '#8a6a2a'] : ['#f1f3f5', '#b9c0c7', '#6e767e'];
+  const g = METAL[s.metal];
   const id = 'sg' + (sealN++);
   const dots = Array.from({ length: 24 }, (_, i) => `<circle cx="${(50 + 46 * Math.cos(i / 24 * 6.283)).toFixed(1)}" cy="${(50 + 46 * Math.sin(i / 24 * 6.283)).toFixed(1)}" r="4.2" fill="${g[1]}"/>`).join('');
-  return `<div class="${extra} seal ${s.metal} shine" role="img" aria-label="Selo: ${s.top} ${s.main} ${s.sub}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%"><stop offset="0" stop-color="${g[0]}"/><stop offset=".6" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></radialGradient></defs><g class="ring">${dots}</g><circle cx="50" cy="50" r="44" fill="url(#${id})"/><circle cx="50" cy="50" r="38" fill="none" stroke="${g[2]}" stroke-width=".8" opacity=".6"/></svg><b>${s.top}<em>${s.main}</em>${s.sub}</b></div>`;
+  return `<div class="${extra} seal ${s.metal === 'silver' ? 'silver' : 'gold'} shine" role="img" aria-label="Selo: ${s.top}, ${s.main} ${s.sub}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%"><stop offset="0" stop-color="${g[0]}"/><stop offset=".6" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></radialGradient></defs><g class="ring">${dots}</g><circle cx="50" cy="50" r="44" fill="url(#${id})"/><circle cx="50" cy="50" r="38" fill="none" stroke="${g[2]}" stroke-width=".8" opacity=".6"/></svg><b>${s.top}<em>${s.short}</em>${s.sub}</b></div>`;
+}
+/* parede de prêmios */
+{
+  const grid = $('#aw-grid');
+  grid.innerHTML = AWARDS.map(([a, wine], i) => { const s = AW[a]; return `<li class="aw" style="--i:${i}">${sealHTML(s, 'aw-seal')}<div><p class="aw-k">${s.top} · ${s.sub}</p><h3>${s.main}</h3><p class="aw-w">${wine}</p></div></li>`; }).join('')
+    + `<li class="aw aw-press" style="--i:7"><p class="aw-score">18,5<small>pontos</small></p><div><p class="aw-k">Crítica · 2022</p><h3>Revista Paixão pelo Vinho</h3><p class="aw-w">Sacrifício Tinto Grande Reserva 2019 · <a href="https://revistapaixaopelovinho.com/sacrificio/" target="_blank" rel="noopener">ler a crítica</a></p></div></li>`;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.2 });
+  $$('.aw', grid).forEach(c => io.observe(c));
+}
+/* vídeos: carregam e tocam só quando estão na tela */
+{
+  const vids = $$('.reel video'), tgl = $('.reel-toggle');
+  let paused = reduce;
+  const sync = () => { tgl.setAttribute('aria-pressed', paused); tgl.textContent = paused ? 'Tocar vídeos' : 'Pausar vídeos'; };
+  const vio2 = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!paused) v.play().catch(() => {}); } else v.pause();
+  }), { threshold: 0.25 });
+  vids.forEach(v => vio2.observe(v));
+  tgl.addEventListener('click', () => { paused = !paused; vids.forEach(v => { if (paused) v.pause(); else { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } }); sync(); });
+  sync();
 }
 {
   const grid = $('#cat-grid');
   grid.innerHTML = CATALOG.map((w, i) => `<li class="wcard" data-type="${w.type}" style="--i:${i};--tone:${w.tone}">
     <button type="button" data-k="${i}" aria-haspopup="dialog">
-      <div class="wc-stage">${sealHTML(w.seal)}<img src="img/cat/${w.k}.webp" alt="Garrafa de ${w.name} ${w.year}" width="254" height="745" loading="lazy"></div>
-      <div class="wc-body"><h3>${w.name}</h3><span class="wc-price" data-assumed>${w.price}</span><p class="wc-meta">${TYPE[w.type]} · ${w.year} · DOC Alentejo</p><span class="wc-more">Ver ficha técnica <i>→</i></span></div>
+      <div class="wc-stage">${sealHTML(w.seal)}<img src="img/cat/${w.k}.webp" alt="Garrafa de ${w.name} ${w.sub} ${w.year}" loading="lazy"></div>
+      <div class="wc-body"><h3>${w.name} <small>${w.sub}</small></h3><span class="wc-price">${w.year}</span><p class="wc-meta">${TYPE[w.type]} · ${w.region}</p><span class="wc-more">Ver ficha técnica <i>→</i></span></div>
     </button></li>`).join('');
   const cards = $$('.wcard', grid);
   // cards rise in, one after another, when the grid comes into view
@@ -214,14 +251,13 @@ function sealHTML(s, extra = '') {
   const fill = i => {
     const w = CATALOG[i]; cur = i;
     sheet.style.setProperty('--tone', w.tone); sheet.style.setProperty('--tone-d', w.toneD);
-    const img = $('.sh-bottle', sheet); img.src = `img/cat/${w.k}.webp`; img.alt = `Garrafa de ${w.name} ${w.year}`;
+    const img = $('.sh-bottle', sheet); img.src = `img/cat/${w.k}.webp`; img.alt = `Garrafa de ${w.name} ${w.sub} ${w.year}`;
     $('.sh-seal', sheet).outerHTML = sealHTML(w.seal, 'sh-seal');
-    $('.sh-kicker', sheet).textContent = `${TYPE[w.type]} · ${w.year}`;
-    $('#sh-name').textContent = w.name;
+    $('.sh-kicker', sheet).textContent = `${TYPE[w.type]} · ${w.sub} · ${w.year}`;
+    $('#sh-name').textContent = `${w.name} ${w.year}`;
     $('.sh-notes', sheet).textContent = w.notes;
     $$('.sh-bars span', sheet).forEach((s, k) => s.style.setProperty('--v', w.bars[k]));
     $('.spec', sheet).innerHTML = Object.entries(w.spec).map(([dt, dd], k) => `<div style="--i:${k}"${dt === 'Harmonização' ? ' class="wide"' : ''}><dt>${dt}</dt><dd>${dd}</dd></div>`).join('');
-    $('.sh-price', sheet).textContent = w.price;
     $('.sh-foot [data-order]', sheet).dataset.order = w.k;
     // replay the entrance animations
     for (const el of [img, $('.sh-seal', sheet)]) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
@@ -295,7 +331,7 @@ function start() {
   // the talha: a clay amphora that rises around the must
   const tp = [[0.001, -0.15], [0.18, -0.14], [0.34, 0.05], [0.62, 0.55], [0.78, 1.05], [0.76, 1.55], [0.6, 2.0], [0.36, 2.3], [0.3, 2.42], [0.36, 2.48], [0.34, 2.54], [0.26, 2.5]];
   const talhaShape = new THREE.SplineCurve(tp.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(60);
-  const talha = new THREE.Mesh(new THREE.LatheGeometry(talhaShape, 64, Math.PI * 0.5, Math.PI), new THREE.MeshPhysicalMaterial({ color: 0xb0603a, roughness: 0.82, sheen: 0.5, sheenColor: new THREE.Color(0xe8a070), side: THREE.DoubleSide, transparent: true }));
+  const talha = new THREE.Mesh(new THREE.LatheGeometry(talhaShape, 64, Math.PI * 0.5, Math.PI), new THREE.MeshPhysicalMaterial({ color: 0xc9ced6, metalness: 0.85, roughness: 0.3, clearcoat: 0.3, side: THREE.DoubleSide, transparent: true }));
   { const pa = talha.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { v0.fromBufferAttribute(pa, i); const n = 1 + Math.sin(v0.y * 23) * 0.004 + Math.sin(Math.atan2(v0.z, v0.x) * 9 + v0.y * 3) * 0.006; pa.setXYZ(i, v0.x * n, v0.y, v0.z * n); } talha.geometry.computeVertexNormals(); }
   talha.position.y = -0.1; world.add(talha);
   // barrel staves

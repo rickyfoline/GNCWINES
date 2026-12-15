@@ -7,10 +7,10 @@ COLOUR  night aubergine for the bottle's world; ochre and terracotta from Alente
 TYPE    Gloock for names and headings, Cormorant italic for the one flourish word, Hanken Grotesk for reading
 */
 :root{
-  --night:#0d0b0a; --night-2:#1a1613; --bord:#5a0d1c; --wine:#8c1c2e;
+  --night:#0a0f1f; --night-2:#111a33; --bord:#5a0d1c; --wine:#8c1c2e;
   --ocre:#c9a45c; --ocre-ink:#1c1408; --green:#0f4a39; --terra:#b4532f; --terra-2:#8e3c20;
   --cal:#f5efe4; --cal-2:#ebe2d2; --ink:#21140f; --ink-2:#5a4a42;
-  --sea:#0c2a22; --sea-2:#14382e; --on-dark:#f6efe6; --on-dark-2:#d2c3b8;
+  --sea:#0d2a66; --sea-2:#163a85; --cobalt:#123a8c; --cobalt-2:#1d4cae; --on-dark:#f6efe6; --on-dark-2:#d2c3b8;
   --display:"Gloock","Times New Roman",serif;
   --flour:"Cormorant Garamond","Gloock",serif;
   --body:"Hanken Grotesk",system-ui,sans-serif;
@@ -47,7 +47,7 @@ button{font:inherit;color:inherit}
 .brand svg{width:26px;height:26px;fill:var(--ocre)}
 .brand small{font-family:var(--body);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ocre);margin-left:2px}
 .nav.on-light .brand small{color:var(--terra)}
-.contact{line-height:1.8;margin:-12px 0 28px;color:#bcd3d0}.contact a{color:var(--ocre);font-weight:600}
+.contact{line-height:1.8;margin:-12px 0 28px;color:#c7d4f0}.contact a{color:var(--ocre);font-weight:600}
 .nav.on-light .brand svg{fill:var(--terra)}
 .nav ul{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
 .nav ul a:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:500;font-size:15px;background:linear-gradient(currentColor,currentColor) 12px calc(100% - 10px)/0 1px no-repeat;transition:background-size .25s var(--ease-out)}
@@ -71,13 +71,13 @@ button{font:inherit;color:inherit}
 .scenery img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.1s var(--ease-out),transform 6s var(--ease-out);filter:saturate(.9)}
 .scenery img.on{opacity:1;transform:scale(1)}
 .scenery::after{content:"";position:absolute;inset:0;background:
-  linear-gradient(90deg,rgb(13 11 10 / .94) 0%,rgb(13 11 10 / .8) 40%,rgb(13 11 10 / .38) 70%,rgb(13 11 10 / .55) 100%),
-  linear-gradient(0deg,rgb(13 11 10 / .85),transparent 40%)}
+  linear-gradient(90deg,rgb(10 15 31 / .92) 0%,rgb(10 15 31 / .74) 40%,rgb(10 15 31 / .3) 70%,rgb(10 15 31 / .5) 100%),
+  linear-gradient(0deg,rgb(10 15 31 / .85),transparent 40%)}
 
 /* 3D stage */
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y;cursor:grab}
 #gl.drag{cursor:grabbing}
-html.no-gl #gl{background:url(img/c/papaluas.webp) no-repeat 78% 50%/auto 70%}
+html.no-gl #gl{background:url(img/cat/papaluasReserva.webp) no-repeat 78% 50%/auto 70%}
 .hero{position:relative;z-index:2;height:100vh;height:100svh;display:flex;align-items:center;pointer-events:none}
 .tour{position:relative;z-index:2;height:600vh;pointer-events:none}
 .hero a,.hero button,.step a{pointer-events:auto}
@@ -222,7 +222,7 @@ main>section:not(.hero):not(.tour),.closing{position:relative;z-index:3}
 
 /* encomendar */
 .sea{background:var(--sea)}
-.sea .sec-lede{color:#bcd3d0}
+.sea .sec-lede{color:#c7d4f0}
 .order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
 .order-shot{border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;max-width:540px;background:var(--sea-2)}
 .order-shot img{width:100%;height:100%;object-fit:cover}
@@ -230,7 +230,7 @@ form{display:grid;gap:18px}
 .row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .field{display:grid;gap:8px}
 label{font-size:14px;font-weight:500;color:#bcd3d0}
-input,select{width:100%;min-height:52px;padding:12px 16px;border-radius:10px;border:1px solid #2f5459;background:var(--sea-2);color:var(--on-dark);font:16px var(--body);accent-color:var(--ocre);transition:border-color .2s ease,box-shadow .2s ease}
+input,select{width:100%;min-height:52px;padding:12px 16px;border-radius:10px;border:1px solid #3a5fb0;background:var(--sea-2);color:var(--on-dark);font:16px var(--body);accent-color:var(--ocre);transition:border-color .2s ease,box-shadow .2s ease}
 input::placeholder{color:#7f9c99}
 input:focus,select:focus{border-color:var(--ocre);outline:none;box-shadow:0 0 0 3px rgb(224 168 74 / .25)}
 input[aria-invalid=true]{border-color:#f09a87}
@@ -399,3 +399,86 @@ form .btn{justify-self:start}
   .sh-nav{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){.wcard{opacity:1;transform:none}.seal .ring,.seal.shine::after{animation:none}}
+
+/* ===== v2: conceito do cliente (azul-cobalto da brochura, branco e dourado) ===== */
+.brand img{width:auto;height:34px}
+.brand span{font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--ocre)}
+.nav.on-light .brand img{filter:brightness(0) saturate(100%) invert(16%) sepia(60%) saturate(2600%) hue-rotate(214deg) brightness(88%)}
+.nav.on-light .brand span{color:var(--cobalt)}
+.nav.on-light .btn{background:var(--cobalt);color:#fff}
+.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wc-stage{height:clamp(240px,24vw,330px)}
+.wc-body h3 small{display:block;font-family:var(--body);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-2);margin-top:6px}
+.wc-price{font-size:22px}
+.sh-price{font-size:26px}
+.sh-foot .btn,.pair .btn{background:var(--cobalt);color:#fff}
+
+/* dois lugares */
+.places{background:var(--cal);color:var(--ink)}
+.places h2 em{color:var(--cobalt)}
+.places .sec-lede{color:var(--ink-2)}
+.pl-head{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.pl-shot{aspect-ratio:16/10;max-height:calc(100vh - 430px);min-height:220px;width:100%;border-radius:var(--r);overflow:hidden;background:var(--cal-2);margin-bottom:18px}
+.pl-shot img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease-out)}
+.pl-card h3{font-size:clamp(26px,2.4vw,34px);margin-bottom:12px}
+.pl-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px;margin:0;border-top:1px solid #d6cbb8}
+.pl-facts div{padding:10px 0}
+.pl-facts dt{font-size:13px;color:var(--ink-2)}
+.pl-facts dd{margin:2px 0 0;font-family:var(--display);font-size:clamp(18px,1.6vw,22px);color:var(--cobalt)}
+@media (hover:hover) and (pointer:fine){.pl-card:hover .pl-shot img{transform:scale(1.03)}}
+
+/* vídeos */
+.reels{background:var(--night);overflow:hidden}
+.reels-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,80px);align-items:center}
+.reel-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);align-items:center}
+.reel{margin:0;aspect-ratio:464/832;max-height:calc(100vh - 170px);border-radius:var(--r);overflow:hidden;background:var(--night-2);box-shadow:0 30px 60px -30px rgb(0 0 0 / .8)}
+.reel:nth-child(2){transform:translateY(-6%)}
+.reel:nth-child(3){transform:translateY(6%)}
+.reel video{width:100%;height:100%;object-fit:cover;display:block}
+
+/* parede de prêmios */
+.awards{background:var(--cobalt);color:#fff;position:relative;overflow:hidden}
+.awards::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 70% at 100% 0%,rgb(255 255 255 / .12),transparent 60%),radial-gradient(70% 70% at 0% 100%,rgb(5 15 50 / .5),transparent 70%)}
+.awards .wrap{position:relative}
+.awards .sec-lede{color:#d6e0f7}
+.awards h2 em{color:#f0d68a}
+.aw-head{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+.aw-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
+.aw{display:flex;gap:16px;align-items:center;padding:18px;border-radius:var(--r);background:rgb(255 255 255 / .07);border:1px solid rgb(255 255 255 / .14);opacity:0;transform:translateY(20px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out),background-color .3s ease;transition-delay:calc(var(--i) * 70ms)}
+.aw.in{opacity:1;transform:none}
+.aw .seal{position:relative;top:auto;right:auto;flex:none;width:78px}
+.aw-k{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#f0d68a}
+.aw h3{font-size:19px;line-height:1.15;margin:4px 0 6px}
+.aw-w{font-size:14px;line-height:1.4;color:#d6e0f7}
+.aw-w a{color:#fff;font-weight:600}
+.aw-score{flex:none;width:78px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;font-family:var(--display);font-size:30px;line-height:1;border:1px solid rgb(255 255 255 / .5)}
+.aw-score small{display:block;font-family:var(--body);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+@media (hover:hover) and (pointer:fine){.aw:hover{background:rgb(255 255 255 / .11)}}
+
+/* o enólogo, no pedido */
+.maker{display:flex;align-items:flex-end;gap:20px;max-width:540px}
+.maker-pic{width:clamp(110px,11vw,160px);height:auto;filter:drop-shadow(0 20px 30px rgb(0 0 0 / .4))}
+.maker-q{font-family:var(--flour);font-style:italic;font-size:clamp(22px,2vw,28px);line-height:1.2;color:#fff;margin-bottom:14px}
+.maker-sig{width:min(240px,100%);opacity:.9}
+.foot-logo{width:96px;height:auto;margin-bottom:40px;opacity:.95}
+.closing{background:var(--sea)}
+
+@media (max-width:1100px){.aw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){
+  .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pl-grid,.reels-in{grid-template-columns:1fr}
+  .pl-shot{max-height:none}
+  .pl-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reel{max-height:none}
+  .reel:nth-child(n){transform:none}
+}
+@media (max-width:560px){
+  .aw-grid{grid-template-columns:1fr}
+  .reel-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .reel{border-radius:10px}
+  .maker-pic{width:96px}
+}
+@media (prefers-reduced-motion:reduce){.aw{opacity:1;transform:none}}
+.n-body .tag{font-size:17px}
+.pair-shot img{object-position:50% 62%}
