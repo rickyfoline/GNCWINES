@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
-import { RANGE, makeBottle, paintBottle, loadRealBottles } from './bottle.js';
+import { RANGE, makeBottle, paintBottle, loadRealBottles, setBottleEnv } from './bottle.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -297,7 +297,8 @@ function start() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const studio = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = studio; setBottleEnv(studio);
   new THREE.TextureLoader().load('tex/venice.jpg', h => { h.mapping = THREE.EquirectangularReflectionMapping; h.colorSpace = THREE.SRGBColorSpace; scene.environment = pmrem.fromEquirectangular(h).texture; scene.environmentIntensity = 1.6; h.dispose(); });
 
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
@@ -364,7 +365,7 @@ function start() {
   // swap: the wine drains, the bottle turns once, and refills in the new colour
   const fx = { dip: 0, turn: 0 };
   let current = 'papaluas';
-  loadRealBottles().then(() => paint(current));
+  loadRealBottles(k => { if (k === current) paint(k); });
   setBottle = k => {
     if (k === current) return; current = k;
     if (reduce) { paint(k); return; }

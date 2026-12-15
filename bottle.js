@@ -97,7 +97,41 @@ const MODELS = {
   ostium: 'models/Ostium_Colheita_Selecionada.glb',
 };
 const REAL = {};
-export function loadRealBottles() {
+let STUDIO = null;            // studio environment for the bottles (soft boxes, clean highlights)
+export function setBottleEnv(tex) { STUDIO = tex; Object.values(REAL).forEach(r => ['glass', 'label', 'capsule'].forEach(p => { r[p].mat.envMap = tex; r[p].mat.needsUpdate = true; })); }
+
+/* Materials for the real bottles, rebuilt from the glTF ones:
+   - glass: dark dielectric (metalness 0, ior 1.5) with a clear coat. A full bottle of wine
+     is practically opaque, so no transmission: that also avoids the low-res transmission
+     buffer and the cost on phones. Roughness above mirror so the cylinder doesn't smear the
+     environment into streaks; reflections come from a studio env (RoomEnvironment).
+   - label: paper, high roughness and low specular so the artwork reads and doesn't wash out.
+   - capsule: copper is metal; painted capsules are a satin coat over colour. */
+function realMaterial(part, src) {
+  const map = src.map || null;
+  if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
+  if (part === 'glass') {
+    return new THREE.MeshPhysicalMaterial({
+      color: src.color.clone(), metalness: 0, roughness: 0.07, ior: 1.5,
+      specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.03,
+      envMap: STUDIO, envMapIntensity: 1.0, opacity: 1, transparent: false,
+    });
+  }
+  if (part === 'label') {
+    return new THREE.MeshPhysicalMaterial({
+      map, color: 0xffffff, metalness: 0, roughness: 0.82, specularIntensity: 0.25,
+      sheen: 0.25, sheenRoughness: 0.8, sheenColor: 0xffffff,
+      envMap: STUDIO, envMapIntensity: 0.6, transparent: true, side: THREE.FrontSide,
+    });
+  }
+  const metal = src.metalness > 0.5;
+  return new THREE.MeshPhysicalMaterial({
+    map, color: map ? 0xffffff : src.color.clone(), metalness: metal ? 1 : 0.15,
+    roughness: metal ? 0.3 : 0.38, clearcoat: metal ? 0.3 : 0.6, clearcoatRoughness: 0.18,
+    envMap: STUDIO, envMapIntensity: metal ? 1.1 : 0.8,
+  });
+}
+export function loadRealBottles(onModel = () => {}) {
   const loader = new GLTFLoader();
   return Promise.all(Object.entries(MODELS).map(([k, url]) => loader.loadAsync(url).then(gltf => {
     const root = gltf.scene; root.updateMatrixWorld(true);
@@ -108,14 +142,13 @@ export function loadRealBottles() {
       const part = ['glass', 'label', 'capsule'].find(p => o.name.toLowerCase().includes(p)); if (!part) return;
       const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
       geo.translate(0, -box.min.y, 0); geo.scale(s, s, s);
-      const mat = o.material;
-      if (mat.map) { mat.map.anisotropy = 8; }
+      const mat = realMaterial(part, o.material);
       let y0 = 0;
       if (part === 'label') { geo.computeBoundingBox(); y0 = (geo.boundingBox.min.y + geo.boundingBox.max.y) / 2; geo.translate(0, -y0, 0); mat.transparent = true; }
       parts[part] = { geo, mat, y0 };
       if (part === 'glass') { geo.computeBoundingBox(); parts.radius = Math.max(geo.boundingBox.max.x, geo.boundingBox.max.z); }
     });
-    if (parts.glass && parts.label && parts.capsule) REAL[k] = parts;
+    if (parts.glass && parts.label && parts.capsule) { REAL[k] = parts; onModel(k); }
   }).catch(() => {})));
 }
 
