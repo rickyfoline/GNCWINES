@@ -493,3 +493,9 @@ h1 em,h2 em,.close-type em,.maker-q,.step .num{font-weight:400}
 h1,h2,h3,.close-type{font-weight:600;letter-spacing:-0.025em}
 .aw-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .awards{height:auto!important;min-height:100vh;padding:112px 0 80px}
+/* harmonização: azul-noite com brilho dourado, na paleta da brochura */
+.table{background:#0c1a3f}
+.table::before{background:radial-gradient(80% 70% at 100% 0%,rgb(201 164 92 / .22),transparent 60%),radial-gradient(70% 70% at 0% 100%,rgb(29 76 174 / .45),transparent 70%)}
+.table .sec-lede{color:#d6e0f7}
+.pair-k{color:var(--cobalt)}
+.light h2 em{color:var(--cobalt)}
