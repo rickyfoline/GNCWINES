@@ -499,3 +499,8 @@ h1,h2,h3,.close-type{font-weight:600;letter-spacing:-0.025em}
 .table .sec-lede{color:#d6e0f7}
 .pair-k{color:var(--cobalt)}
 .light h2 em{color:var(--cobalt)}
+/* rodapé compacto: o site termina no pedido e no contacto */
+.closing{min-height:0;display:block;padding:28px 0 32px;background:var(--sea);border-top:1px solid rgb(255 255 255 / .1);font-size:14px}
+.closing .foot-in{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-bottom:16px;margin-bottom:14px}
+.closing .foot-brand{font-size:18px}
+.credits{font-size:12px}
