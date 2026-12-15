@@ -504,3 +504,11 @@ h1,h2,h3,.close-type{font-weight:600;letter-spacing:-0.025em}
 .closing .foot-in{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-bottom:16px;margin-bottom:14px}
 .closing .foot-brand{font-size:18px}
 .credits{font-size:12px}
+/* logo completo da GNC */
+.logo-full{display:block;width:auto;height:auto}
+.hero-copy .logo-full{height:clamp(88px,11vh,120px);margin-bottom:24px}
+.order-copy .logo-full{height:84px;margin-bottom:24px}
+.closing .logo-full{height:64px;margin-bottom:4px;flex-basis:100%;width:auto;max-width:max-content}
+.aw-head{position:relative}
+.aw-head .aw-logo{height:96px;order:2;margin-left:auto;opacity:.95}
+@media (max-width:900px){.aw-head .aw-logo{display:none}.hero-copy .logo-full{height:72px;margin-bottom:16px}}
