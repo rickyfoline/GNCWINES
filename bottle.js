@@ -92,9 +92,9 @@ export function makeBottle() {
    meshes: *_glass, *_label, *_capsule. Scaled so every bottle is 3 units tall, like
    the procedural one, so the tour animation keeps working. */
 const MODELS = {
-  papaluas: 'models/Papaluas_Branco_Reserva_2024.glb',
-  sacrificio: 'models/Sacrificio_Grande_Reserva_2019.glb',
-  ostium: 'models/Ostium_Colheita_Selecionada.glb',
+  papaluas: 'models/Papaluas_Branco_Reserva_2024.glb?v=20261217',
+  sacrificio: 'models/Sacrificio_Grande_Reserva_2019.glb?v=20261217',
+  ostium: 'models/Ostium_Colheita_Selecionada.glb?v=20261217',
 };
 const REAL = {};
 let STUDIO = null;            // studio environment for the bottles (soft boxes, clean highlights)

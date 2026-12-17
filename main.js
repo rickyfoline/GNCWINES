@@ -230,7 +230,7 @@ function sealHTML(s, extra = '') {
   const grid = $('#cat-grid');
   grid.innerHTML = CATALOG.map((w, i) => `<li class="wcard" data-type="${w.type}" style="--i:${i};--tone:${w.tone}">
     <button type="button" data-k="${i}" aria-haspopup="dialog">
-      <div class="wc-stage">${sealHTML(w.seal)}<img src="img/cat/${w.k}.webp" alt="Garrafa de ${w.name} ${w.sub} ${w.year}" loading="lazy"></div>
+      <div class="wc-stage">${sealHTML(w.seal)}<img src="img/cat/${w.k}.webp?v=20261217" alt="Garrafa de ${w.name} ${w.sub} ${w.year}" loading="lazy"></div>
       <div class="wc-body"><h3>${w.name} <small>${w.sub}</small></h3><span class="wc-price">${w.year}</span><p class="wc-meta">${TYPE[w.type]} · ${w.region}</p><span class="wc-more">Ver ficha técnica <i>→</i></span></div>
     </button></li>`).join('');
   const cards = $$('.wcard', grid);
@@ -254,7 +254,7 @@ function sealHTML(s, extra = '') {
   const fill = i => {
     const w = CATALOG[i]; cur = i;
     sheet.style.setProperty('--tone', w.tone); sheet.style.setProperty('--tone-d', w.toneD);
-    const img = $('.sh-bottle', sheet); img.src = `img/cat/${w.k}.webp`; img.alt = `Garrafa de ${w.name} ${w.sub} ${w.year}`;
+    const img = $('.sh-bottle', sheet); img.src = `img/cat/${w.k}.webp?v=20261217`; img.alt = `Garrafa de ${w.name} ${w.sub} ${w.year}`;
     $('.sh-seal', sheet).outerHTML = sealHTML(w.seal, 'sh-seal');
     $('.sh-kicker', sheet).textContent = `${TYPE[w.type]} · ${w.sub} · ${w.year}`;
     $('#sh-name').textContent = `${w.name} ${w.year}`;
